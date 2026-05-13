@@ -25,12 +25,18 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
     public override Tuple<bool, string> Execute(string[] args)
     {
         GamePhase gamePhase = Pepper.GetGamePhase();
+        bool markUnconfirmed = false;
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
         if (RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         if (args.Length == 0) return new(false, "No role specified.");
+
+        foreach (string arg in args)
+        {
+            if (arg.Contains("?")) markUnconfirmed = true;
+        }
         if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
 
         Role role = GetRole(args);
@@ -40,9 +46,11 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         string roleMention = $"[[#{(int)role}]]";
         
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
-        int slotNum = RolelistOverrides.OverrideRolelist(role);
+        int slotNum = RolelistOverrides.OverrideRolelist(role, markUnconfirmed);
         if (slotNum == -1) return new(false, $"Failed to add {roleMention} override, there were no valid slots");
-        FeedbackHelper.SendFeedbackMessage($"Added {roleMention} override to rolelist at position {slotNum + 1}");
+
+        string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
+        FeedbackHelper.SendFeedbackMessage($"Added {roleMention} override to rolelist at position {slotNum + 1}" + markUnconfstr);
 
         RolelistOverrides.overriddenRoles.Add(new(role, slotNum));
 

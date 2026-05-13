@@ -72,7 +72,7 @@ public class RolelistOverrides
         }
     }
 
-    public static int OverrideRolelist(Role role)
+    public static int OverrideRolelist(Role role, bool markUnconfirmed)
     {
         if (Panel is null) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
@@ -113,6 +113,12 @@ public class RolelistOverrides
             roleListItem.role2 = role;
             roleListItem.faction2 = validFaction2;
         }
+        if (markUnconfirmed)
+        {
+            roleListItem.faction = FactionType.NONE;
+            roleListItem.role2 = Role.NONE;
+            roleListItem.faction2 = FactionType.NONE;
+        }
         Panel.UpdateRoleList();
         return slotNum;
     }
@@ -140,14 +146,26 @@ public class RolelistOverrides
         foreach (RoleListItem roleListItem in roleListItems)
         {
             index++;
-            if (roleListItem.role == roleListItem.role2) continue;
-            if (roleListItem.role == role && roleListItem.role2 == Role.NONE) continue;
             int count = 0;
-            if (roleListItem.role == role || roleListItem.role2 == role) count++;
+
+            RoleDeckSlot roleDeckSlot;
+            // Get original slot if marked as unconfirmed
+            if (roleListItem.faction == FactionType.NONE)
+            {
+                roleDeckSlot = originalRoleListItems[index];
+                count = 100; // High count so other slots get priority
+            }
+            else
+            {
+                roleDeckSlot = new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
+            }
+            if (roleDeckSlot.Role1 == roleDeckSlot.Role2) continue;
+            if (roleDeckSlot.Role1 == role && roleDeckSlot.Role2 == Role.NONE) continue;
+            if (roleDeckSlot.Role1 == role || roleDeckSlot.Role2 == role) count++;
             RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
             RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
-            SharedRoleData.TryGetRoleBucket(roleListItem.role, out roleBucket1);
-            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out roleBucket2);
+            SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role1, out roleBucket1);
+            SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role2, out roleBucket2);
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
                 if (roleBucket1.roles.Contains(role)) count += roleBucket1.roles.Count;
