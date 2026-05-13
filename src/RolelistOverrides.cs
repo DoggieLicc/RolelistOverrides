@@ -207,11 +207,40 @@ public class RolelistOverrides
         List<RoleListItem> roleListItems = Panel.roleListItems;
         int slotNum = FindValidSlot(role);
         if (slotNum == -1) return -1;
-        roleListItems[slotNum].role = role;
-        roleListItems[slotNum].role2 = Role.NONE;
-        if (roleListItems[slotNum].faction == FactionType.NONE)
+        RoleListItem roleListItem = roleListItems[slotNum];
+        FactionType validFaction1 = FactionType.NONE;
+        FactionType validFaction2 = FactionType.NONE;
+        RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
+        RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
+        if (roleListItem.faction != FactionType.NONE)
         {
-            roleListItems[slotNum].faction = SharedRoleData.GetRoleData(role).factionType;
+            SharedRoleData.TryGetRoleBucket(roleListItem.role, out roleBucket1);
+            if (roleBucket1 != SharedRoleData.missingRoleBucket)
+            {
+                if (roleBucket1.roles.Contains(role)) validFaction1 = roleListItem.faction;
+            }
+        }
+        if (roleListItem.role2 != Role.NONE && roleListItem.faction2 != FactionType.NONE)
+        {
+            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out roleBucket2);
+            if (roleBucket2 != SharedRoleData.missingRoleBucket)
+            {
+                if (roleBucket2.roles.Contains(role)) validFaction2 = roleListItem.faction2;
+            }
+        }
+        roleListItem.role = role;
+        roleListItem.role2 = Role.NONE;
+        roleListItem.faction2 = FactionType.NONE;
+        if (roleListItem.faction == FactionType.NONE)
+        {
+            roleListItem.faction = SharedRoleData.GetRoleData(role).factionType;
+        }
+        if (validFaction2 != FactionType.NONE) roleListItem.faction = validFaction2;
+        if (validFaction1 != FactionType.NONE) roleListItem.faction = validFaction1;
+        if (validFaction1 != FactionType.NONE && validFaction2 != FactionType.NONE && validFaction1 != validFaction2)
+        {
+            roleListItem.role2 = role;
+            roleListItem.faction2 = validFaction2;
         }
         Panel.UpdateRoleList();
         return slotNum;
