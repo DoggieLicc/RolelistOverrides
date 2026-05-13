@@ -30,6 +30,7 @@ public class RolelistOverrides
         Console.WriteLine("RolelistOverrides works!");
         CommandRegistry.AddCommand(new AddRoleCommand("addrole", ["ar"]));
         CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
+        CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
     }
 
     public static HudRoleListPanel Panel
@@ -75,6 +76,8 @@ public class RolelistOverrides
             GamePhase gamePhase = Pepper.GetGamePhase();
 
             if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+            if (Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
             if (args.Length == 0) return new(false, "No role specified.");
             if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
@@ -124,14 +127,48 @@ public class RolelistOverrides
             LoadOriginalList();
             Panel.UpdateRoleList();
 
-            FeedbackHelper.SendFeedbackMessage($"Cleared role overrides");
+            FeedbackHelper.SendFeedbackMessage("Cleared role overrides");
 
             return new(true, "");
         }
 
         public string GetHelpMessage()
         {
-            return "<b>/clear- Clears all role overrides to reset the rolelist";
+            return "<b>/clear - Clears all role overrides to reset the rolelist";
+        }
+    }
+
+    public class ShowOriginalListCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+    {
+        public override Tuple<bool, string> Execute(string[] args)
+        {
+            GamePhase gamePhase = Pepper.GetGamePhase();
+
+            if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+            if (overriddenRoles.Count == 0) return new(false, "There are no overrides present");
+
+            if (originalRoleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+
+            string rlMessage = "Original Rolelist:\n";
+            foreach (RoleDeckSlot roleDeckSlot in originalRoleListItems)
+            {
+                string slotMessage = $"[[#{(int)roleDeckSlot.Role1},{(int)roleDeckSlot.Faction1}]]";
+                if (roleDeckSlot.Role2 != Role.NONE)
+                {
+                    slotMessage += $" - [[#{(int)roleDeckSlot.Role2},{(int)roleDeckSlot.Faction2}]]";
+                }
+                rlMessage += slotMessage + "\n";
+            }
+
+            FeedbackHelper.SendFeedbackMessage(rlMessage.Trim());
+
+            return new(true, "success");
+        }
+
+        public string GetHelpMessage()
+        {
+            return "<b>/showlist or /sl - Show the original list without clearing overrides";
         }
     }
 

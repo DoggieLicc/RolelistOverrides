@@ -14,4 +14,4 @@ TODO:
   - Check if All Outliers is on when checking an outlier in an Any slot
   - Check Faction Caps (maybe)
   - Check Role caps & Role-bucket caps
-  - Add command to view original list without clearing overrides
+  - Be able to add roles with just their name or shortname
