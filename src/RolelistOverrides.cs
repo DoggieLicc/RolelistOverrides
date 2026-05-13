@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -21,7 +22,7 @@ namespace RolelistOverrides;
 [Mod.SalemMod]
 public class RolelistOverrides
 {
-    public static List<Role> overriddenRoles = new List<Role>();
+    public static List<Tuple<Role, int>>  overriddenRoles = new List<Tuple<Role, int>>();
     public static List<RoleDeckSlot> originalRoleListItems = new List<RoleDeckSlot>();
     private static HudRoleListPanel _panel = null;
 
@@ -31,6 +32,7 @@ public class RolelistOverrides
         CommandRegistry.AddCommand(new AddRoleCommand("addrole", ["ar"]));
         CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
         CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
+        CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
     }
 
     public static HudRoleListPanel Panel
@@ -88,13 +90,12 @@ public class RolelistOverrides
 
             string roleMention = $"[[#{(int)role}]]";
             
-            FeedbackHelper.SendFeedbackMessage($"Adding {roleMention} override to rolelist");
+            int slotNum = OverrideRolelist(role);
+            if (slotNum == -1) return new(false, $"Failed to add {roleMention} override, there were no valid slots");
+            FeedbackHelper.SendFeedbackMessage($"Added {roleMention} override to rolelist at position {slotNum + 1}");
 
             if (overriddenRoles.Count == 0) SaveOriginalList();
-
-            overriddenRoles.Add(role);
-            bool success = OverrideRolelist(role);
-            if (!success) return new(false, $"Failed to add {roleMention} override to rolelist");
+            overriddenRoles.Add(new(role, slotNum));
 
             return new(true, "success");
         }
@@ -172,12 +173,40 @@ public class RolelistOverrides
         }
     }
 
-    public static bool OverrideRolelist(Role role)
+    public class UndoLastOverrideCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
     {
-        if (Panel is null) return false;
+        public override Tuple<bool, string> Execute(string[] args)
+        {
+            GamePhase gamePhase = Pepper.GetGamePhase();
+
+            if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+            if (overriddenRoles.Count == 0) return new(false, "There are no overrides present");
+
+            if (originalRoleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+
+            Tuple<Role, int> lastOverride = overriddenRoles.Last();
+            Panel.roleListItems[lastOverride.Item2].SetRole(originalRoleListItems[lastOverride.Item2]);
+            Panel.UpdateRoleList();
+
+            FeedbackHelper.SendFeedbackMessage($"Undid last override at position {lastOverride.Item2 + 1}");
+            overriddenRoles.RemoveAt(overriddenRoles.Count - 1);
+
+            return new(true, "success");
+        }
+
+        public string GetHelpMessage()
+        {
+            return "<b>/undo - Undo the last override made";
+        }
+    }
+
+    public static int OverrideRolelist(Role role)
+    {
+        if (Panel is null) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         int slotNum = FindValidSlot(role);
-        if (slotNum == -1) return false;
+        if (slotNum == -1) return -1;
         roleListItems[slotNum].role = role;
         roleListItems[slotNum].role2 = Role.NONE;
         if (roleListItems[slotNum].faction == FactionType.NONE)
@@ -185,7 +214,7 @@ public class RolelistOverrides
             roleListItems[slotNum].faction = SharedRoleData.GetRoleData(role).factionType;
         }
         Panel.UpdateRoleList();
-        return true;
+        return slotNum;
     }
 
     public static bool CheckRole(Role role)

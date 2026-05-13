@@ -15,3 +15,4 @@ TODO:
   - Check Faction Caps (maybe)
   - Check Role caps & Role-bucket caps
   - Be able to add roles with just their name or shortname
+  - /removerole rr command
