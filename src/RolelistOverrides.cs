@@ -1,0 +1,221 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+using SML;
+using Services;
+using BetterTOS2;
+using HarmonyLib;
+using Game.Interface;
+using Game.Simulation;
+using Game.Services;
+using Server.Shared.State;
+using Server.Shared.Info;
+
+using CommandLib.API;
+using CommandLib.Util;
+
+
+namespace RolelistOverrides;
+
+[Mod.SalemMod]
+public class RolelistOverrides
+{
+    public static List<Role> overriddenRoles = new List<Role>();
+    public static List<RoleDeckSlot> originalRoleListItems = new List<RoleDeckSlot>();
+    private static HudRoleListPanel _panel = null;
+
+    public static void Start()
+    {
+        Console.WriteLine("RolelistOverrides works!");
+        CommandRegistry.AddCommand(new AddRoleCommand("addrole", ["ar"]));
+        CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
+    }
+
+    public static HudRoleListPanel Panel
+    {
+        get
+        {
+            if (_panel is null)
+            {
+                foreach (HudRoleListPanel pan in UnityEngine.Object.FindObjectsOfType<HudRoleListPanel>())
+                {
+                    if (pan.roleListItems.Count > 0 && _panel is null) _panel = pan;
+                }
+            }
+            return _panel;
+        }
+    }
+
+    public static void Reset()
+    {
+        overriddenRoles.Clear();
+        originalRoleListItems.Clear();
+        _panel = null;
+    }
+
+    [HarmonyPatch(typeof(GameObservations))]
+    internal class Cleaner
+    {
+        [HarmonyPatch("HandleGameInfo")]
+        [HarmonyPostfix]
+        static void ResetState(GameInfoObservation gameInfoObservation)
+        {
+            if (gameInfoObservation.Data.gamePhase != GamePhase.PLAY)
+            {
+                RolelistOverrides.Reset();
+            }
+        }
+    }
+
+    public class AddRoleCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+    {
+        public override Tuple<bool, string> Execute(string[] args)
+        {
+            GamePhase gamePhase = Pepper.GetGamePhase();
+
+            if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+            if (args.Length == 0) return new(false, "No role specified.");
+            if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
+
+            Role role = GetRole(args);
+
+            if (!CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
+
+            string roleMention = $"[[#{(int)role}]]";
+            
+            FeedbackHelper.SendFeedbackMessage($"Adding {roleMention} override to rolelist");
+
+            if (overriddenRoles.Count == 0) SaveOriginalList();
+
+            overriddenRoles.Add(role);
+            bool success = OverrideRolelist(role);
+            if (!success) return new(false, $"Failed to add {roleMention} override to rolelist");
+
+            return new(true, "success");
+        }
+
+        public Role GetRole(string[] args)
+        {
+            int roleId = Int32.Parse(Regex.Match(args[0], @"\d+").Value);
+            Role role = (Role)roleId;
+
+            return role;
+        }
+
+        public string GetHelpMessage()
+        {
+            return "<b>/addrole <Role> or /ar - Add a role override to the current rolelist";
+        }
+    }
+
+    public class ClearRolesCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+    {
+        public override Tuple<bool, string> Execute(string[] args)
+        {
+            GamePhase gamePhase = Pepper.GetGamePhase();
+
+            if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+            if (overriddenRoles.Count == 0) return new(false, "There are no overrides to clear.");
+
+            overriddenRoles.Clear();
+            LoadOriginalList();
+            Panel.UpdateRoleList();
+
+            FeedbackHelper.SendFeedbackMessage($"Cleared role overrides");
+
+            return new(true, "");
+        }
+
+        public string GetHelpMessage()
+        {
+            return "<b>/clear- Clears all role overrides to reset the rolelist";
+        }
+    }
+
+    public static bool OverrideRolelist(Role role)
+    {
+        if (Panel is null) return false;
+        List<RoleListItem> roleListItems = Panel.roleListItems;
+        int slotNum = FindValidSlot(role);
+        if (slotNum == -1) return false;
+        roleListItems[slotNum].role = role;
+        roleListItems[slotNum].role2 = Role.NONE;
+        if (roleListItems[slotNum].faction == FactionType.NONE)
+        {
+            roleListItems[slotNum].faction = SharedRoleData.GetRoleData(role).factionType;
+        }
+        Panel.UpdateRoleList();
+        return true;
+    }
+
+    public static bool CheckRole(Role role)
+    {
+        if (role == Role.NONE) return false;
+        if (role == Role.FAMINE || role == Role.WAR || role == Role.PESTILENCE || role == Role.DEATH) return true;
+        if (!BTOSInfo.IS_MODDED)
+        {
+            if (role < Role.ROLE_COUNT) return true;
+            return false;
+        }
+        if (role < RolePlus.ROLE_COUNT) return true;
+        return false;
+    }
+
+    public static int FindValidSlot(Role role)
+    {
+        // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
+        // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
+        List<RoleListItem> roleListItems = Panel.roleListItems;
+        List<Tuple<int, int>> validSlotsNCount = new List<Tuple<int, int>>();
+        int index = -1;
+        foreach (RoleListItem roleListItem in roleListItems)
+        {
+            index++;
+            if (roleListItem.role == roleListItem.role2) continue;
+            if (roleListItem.role == role && roleListItem.role2 == Role.NONE) continue;
+            int count = 0;
+            if (roleListItem.role == role || roleListItem.role2 == role) count++;
+            RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
+            RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
+            SharedRoleData.TryGetRoleBucket(roleListItem.role, out roleBucket1);
+            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out roleBucket2);
+            if (roleBucket1 != SharedRoleData.missingRoleBucket)
+            {
+                if (roleBucket1.roles.Contains(role)) count += roleBucket1.roles.Count;
+            }
+            if (roleBucket2 != SharedRoleData.missingRoleBucket)
+            {
+                if (roleBucket2.roles.Contains(role)) count += roleBucket2.roles.Count;
+            }
+            if (count > 0) validSlotsNCount.Add(new(index, count));
+        }
+        if (validSlotsNCount.Count > 0)
+        {
+            validSlotsNCount.Sort((x, y) => x.Item2 - y.Item2);
+            return validSlotsNCount[0].Item1;
+        }
+        return -1;
+    }
+
+    public static void SaveOriginalList()
+    {
+        originalRoleListItems.Clear();
+        foreach (RoleListItem roleListItem in Panel.roleListItems)
+        {
+            originalRoleListItems.Add(new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2));
+        }
+    }
+    public static void LoadOriginalList()
+    {
+        int index = 0;
+        foreach (RoleListItem roleListItem in Panel.roleListItems)
+        {
+            RoleDeckSlot ogSlot = originalRoleListItems[index];
+            roleListItem.SetRole(ogSlot);
+            index++;
+        }
+    }
+}

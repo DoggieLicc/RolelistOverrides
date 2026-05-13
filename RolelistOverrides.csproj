@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>12.0</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+      <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="HarmonyX" Version="2.10.2" />
+      <Reference Include="Assembly-CSharp" Publicize="true">
+          <HintPath>lib\</HintPath>
+      </Reference>
+      <Reference Include="SalemModLoader">
+          <HintPath>lib\</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.CoreModule">
+          <HintPath>lib\</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.UI">
+          <HintPath>lib\</HintPath>
+      </Reference>
+      <Reference Include="BetterTOS2">
+          <HintPath>lib\</HintPath>
+      </Reference>  
+      <Reference Include="CommandLib">
+          <HintPath>lib\</HintPath>
+      </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+      <EmbeddedResource Include="res\modinfo.json"/>
+      <EmbeddedResource Include="res\thumbnail.png" />
+  </ItemGroup>
+
+</Project>

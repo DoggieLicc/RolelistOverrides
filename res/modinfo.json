@@ -1,0 +1,14 @@
+{
+    "HarmonyId": "doggielicc.rolelistoverrides",
+    "DisplayName": "RolelistOverrides",
+    "Authors": [
+      "DoggieLicc"
+    ],
+    "Description": "Replace role-buckets in the rolelist with known roles.",
+    "Version": "1.0.0",
+    "RequiredMods": [
+      "voidbehemoth.commandlib"
+    ],
+    "Settings": {},
+    "Discord": "https://discord.gg/d7dgReCnRR"
+}
