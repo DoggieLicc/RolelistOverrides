@@ -36,8 +36,10 @@ class Handler
                     revealedRole = Role.MAYOR;
                     break;
                 case GameFeedbackMessage.MARSHAL_TRIBUNAL:
-                    revealedRole = Role.MARSHAL;
+                    if (!BTOSInfo.IS_MODDED) revealedRole = Role.MARSHAL;
                     break;
+                case (GameFeedbackMessage)1019:
+                    if (BTOSInfo.IS_MODDED) revealedRole = Role.MARSHAL;
             }
             if (revealedRole != Role.NONE) HandleRole(revealedRole);
         }
