@@ -168,6 +168,7 @@ public class RolelistOverrides
         {
             index++;
             int count = 0;
+            bool isValid = false;
 
             RoleDeckSlot roleDeckSlot;
 
@@ -175,6 +176,7 @@ public class RolelistOverrides
             // Get original slot if marked as unconfirmed
             if (roleListItem.faction == FactionType.NONE)
             {
+                Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 count = 100; // High count so other slots get priority
             }
@@ -184,24 +186,39 @@ public class RolelistOverrides
             }
             if (roleDeckSlot.Role1 == roleDeckSlot.Role2) continue;
             if (roleDeckSlot.Role1 == role && roleDeckSlot.Role2 == Role.NONE) continue;
-            if (roleDeckSlot.Role1 == role || roleDeckSlot.Role2 == role) count++;
+            if (roleDeckSlot.Role1 == role || (roleDeckSlot.Role2 == role && role != Role.NONE))
+            {
+                Console.WriteLine($"RLO Role {role} match for slot {index}");
+                count++;
+                isValid = true;
+            }
             RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
             RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
             SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role1, out roleBucket1);
             SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role2, out roleBucket2);
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket1.roles.Contains(role)) count += roleBucket1.roles.Count;
+                if (roleBucket1.roles.Contains(role))
+                {
+                    Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
+                    count += roleBucket1.roles.Count;
+                    isValid = true;
+                }
             }
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket2.roles.Contains(role)) count += roleBucket2.roles.Count;
+                if (roleBucket2.roles.Contains(role))
+                {
+                    Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
+                    count += roleBucket2.roles.Count;
+                    isValid = true;
+                }
             }
             // Add high count for slots which don't match the faction
             if (faction != FactionType.NONE)
             {
                 bool addWrongFactionPenalty = true;
-                if ((roleDeckSlot.Role1 == role || roleDeckSlot.Role2 == role) && (roleDeckSlot.Faction1 == faction || roleDeckSlot.Faction2 == faction))
+                if ((roleDeckSlot.Role1 == role && roleDeckSlot.Faction1 == faction) || (roleDeckSlot.Role2 == role && roleDeckSlot.Faction2 == faction))
                 {
                     addWrongFactionPenalty = false;
                 }
@@ -213,9 +230,13 @@ public class RolelistOverrides
                 {
                     if (roleBucket2.roles.Contains(role) && roleDeckSlot.Faction2 == faction) addWrongFactionPenalty = false;
                 }
-                if (addWrongFactionPenalty) count += 200;
+                if (addWrongFactionPenalty)
+                {
+                    count += 200;
+                    Console.WriteLine($"RLO adding Faction Penalty");
+                }
             }
-            if (count > 0) validSlotsNCount.Add(new(index, count));
+            if (isValid) validSlotsNCount.Add(new(index, count));
         }
         if (validSlotsNCount.Count > 0)
         {
