@@ -15,8 +15,8 @@
       <Reference Include="Assembly-CSharp" Publicize="true">
           <HintPath>lib\</HintPath>
       </Reference>
-      <Reference Include="SalemModLoader">
-          <HintPath>lib\</HintPath>
+      <Reference Include="SalemModLoader, Version=0.7.3.0, Culture=neutral, ...">
+          <HintPath>lib\SalemModLoader.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.CoreModule">
           <HintPath>lib\</HintPath>
@@ -28,6 +28,9 @@
           <HintPath>lib\</HintPath>
       </Reference>  
       <Reference Include="CommandLib">
+          <HintPath>lib\</HintPath>
+      </Reference>
+      <Reference Include="Unity.TextMeshPro">
           <HintPath>lib\</HintPath>
       </Reference>
   </ItemGroup>

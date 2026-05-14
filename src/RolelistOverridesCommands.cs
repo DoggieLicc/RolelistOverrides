@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
+using TMPro;
 using Server.Shared.State;
 
 using CommandLib.API;
@@ -35,13 +36,11 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         string roleMention = $"[[#{(int)role}]]";
         
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
-        int slotNum = RolelistOverrides.OverrideRolelist(role, markUnconfirmed);
+        int slotNum = RolelistOverrides.OverrideRolelist(role, markUnconfirmed: markUnconfirmed);
         if (slotNum == -1) return new(false, $"Failed to add {roleMention} override, there were no valid slots");
 
         string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
         FeedbackHelper.SendFeedbackMessage($"Added {roleMention} override to rolelist at position {slotNum + 1}" + markUnconfstr);
-
-        RolelistOverrides.overriddenRoles.Add(new(role, slotNum));
 
         return new(true, "success");
     }
@@ -133,6 +132,8 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
 
         Tuple<Role, int> lastOverride = RolelistOverrides.overriddenRoles.Last();
         RolelistOverrides.Panel.roleListItems[lastOverride.Item2].SetRole(RolelistOverrides.originalRoleListItems[lastOverride.Item2]);
+        TMP_Text roleLabelText = RolelistOverrides.Panel.roleListItems[lastOverride.Item2].roleLabel.GetComponent<TMP_Text>();
+        roleLabelText.fontStyle &= ~FontStyles.Italic;
         RolelistOverrides.Panel.UpdateRoleList();
 
         FeedbackHelper.SendFeedbackMessage($"Undid last override at position {lastOverride.Item2 + 1}");
@@ -193,7 +194,6 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
         if (result == -1) return new(false, $"Unable to add {roleMention} to list at {listPosition+1}");
 
         FeedbackHelper.SendFeedbackMessage($"Set {roleMention} override to rolelist at position {listPosition + 1}" + markUnconfstr);
-        RolelistOverrides.overriddenRoles.Add(new(role, listPosition));
 
         return new(true, "success");
     }

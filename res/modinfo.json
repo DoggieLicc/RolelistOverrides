@@ -9,6 +9,37 @@
     "RequiredMods": [
       "voidbehemoth.commandlib"
     ],
-    "Settings": {},
+    "Settings": {
+      "CheckboxSettings": [
+        {
+          "Name": "Auto Override Killed",
+          "Description": "Automatically add overrides for player's role on death.\n\nEnchanter and Illusionist can trick this!",
+          "DefaultValue": false,
+          "AvailableInGame": true
+        },
+        {
+          "Name": "Auto Override Killers",
+          "Description": "(WIP) Automatically add overrides for killers",
+          "DefaultValue": false,
+          "AvailableInGame": true
+        },
+        {
+          "Name": "Auto Override Reveals",
+          "Description": "Automatically add overrides for Day reveals",
+          "DefaultValue": false,
+          "AvailableInGame": true
+        }
+      ],
+      "TextInputSettings": [
+      ],
+      "IntegerInputSettings": [
+      ],
+      "SliderSettings": [
+      ],
+      "DropdownSettings": [
+      ],
+      "ColorPickerSettings": [
+      ]
+    },
     "Discord": "https://discord.gg/d7dgReCnRR"
 }

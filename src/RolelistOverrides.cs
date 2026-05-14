@@ -2,16 +2,20 @@
 using System.Collections.Generic;
 
 using SML;
+using TMPro;
+using Services;
 using BetterTOS2;
 using HarmonyLib;
 using Game.Interface;
 using Game.Simulation;
 using Server.Shared.State;
 using Server.Shared.Info;
+using UnityEngine.UI;
 
 using CommandLib.API;
 
 using RolelistOverrides.Commands;
+using RolelistOverrides.Handlers;
 
 namespace RolelistOverrides;
 
@@ -57,25 +61,34 @@ public class RolelistOverrides
     [HarmonyPatch(typeof(GameObservations))]
     internal class Cleaner
     {
+        static bool hooked = false;
         [HarmonyPatch("HandleGameInfo")]
         [HarmonyPostfix]
         static void ResetState(GameInfoObservation gameInfoObservation)
         {
-            if (gameInfoObservation.Data.gamePhase != GamePhase.PLAY)
+            if (gameInfoObservation.Data.gamePhase == GamePhase.PLAY && !hooked)
             {
-                RolelistOverrides.Reset();
+                hooked = true;
+                Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged += Handler.HandleChatLogMessage;
+                Reset();
+            }
+            if (gameInfoObservation.Data.gamePhase != GamePhase.PLAY && hooked)
+            {
+                hooked = false;
+                Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged -= Handler.HandleChatLogMessage;
             }
         }
     }
 
-    public static int OverrideRolelist(Role role, bool markUnconfirmed)
+    public static int OverrideRolelist(Role role, FactionType faction = FactionType.NONE, bool markUnconfirmed = false)
     {
         if (Panel is null) return -1;
-        int position = FindValidSlot(role);
+        int position = FindValidSlot(role, faction);
         return OverrideRolelist(role, position, markUnconfirmed);
     }
     public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
     {
+        if (!CheckRole(role)) return -1;
         if (Panel is null) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         if (position == -1) return -1;
@@ -120,7 +133,14 @@ public class RolelistOverrides
             roleListItem.role2 = Role.NONE;
             roleListItem.faction2 = FactionType.NONE;
         }
+
         Panel.UpdateRoleList();
+        roleListItem.RefreshLabel();
+
+        TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
+        roleLabelText.fontStyle |= FontStyles.Italic;
+
+        overriddenRoles.Add(new(role, position));
         return position;
     }
 
@@ -137,7 +157,7 @@ public class RolelistOverrides
         return false;
     }
 
-    public static int FindValidSlot(Role role)
+    public static int FindValidSlot(Role role, FactionType faction)
     {
         // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
         // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
@@ -150,6 +170,8 @@ public class RolelistOverrides
             int count = 0;
 
             RoleDeckSlot roleDeckSlot;
+
+            if (originalRoleListItems.Count == 0) SaveOriginalList();
             // Get original slot if marked as unconfirmed
             if (roleListItem.faction == FactionType.NONE)
             {
@@ -174,6 +196,24 @@ public class RolelistOverrides
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
                 if (roleBucket2.roles.Contains(role)) count += roleBucket2.roles.Count;
+            }
+            // Add high count for slots which don't match the faction
+            if (faction != FactionType.NONE)
+            {
+                bool addWrongFactionPenalty = true;
+                if ((roleDeckSlot.Role1 == role || roleDeckSlot.Role2 == role) && (roleDeckSlot.Faction1 == faction || roleDeckSlot.Faction2 == faction))
+                {
+                    addWrongFactionPenalty = false;
+                }
+                if (roleBucket1 != SharedRoleData.missingRoleBucket)
+                {
+                    if (roleBucket1.roles.Contains(role) && roleDeckSlot.Faction1 == faction) addWrongFactionPenalty = false;
+                }
+                if (roleBucket2 != SharedRoleData.missingRoleBucket)
+                {
+                    if (roleBucket2.roles.Contains(role) && roleDeckSlot.Faction2 == faction) addWrongFactionPenalty = false;
+                }
+                if (addWrongFactionPenalty) count += 200;
             }
             if (count > 0) validSlotsNCount.Add(new(index, count));
         }
@@ -200,6 +240,9 @@ public class RolelistOverrides
         {
             RoleDeckSlot ogSlot = originalRoleListItems[index];
             roleListItem.SetRole(ogSlot);
+            TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
+            roleLabelText.fontStyle &= ~FontStyles.Italic;
+
             index++;
         }
     }
