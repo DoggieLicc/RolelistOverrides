@@ -34,6 +34,7 @@ public class RolelistOverrides
         CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
         CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
         CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
+        CommandRegistry.AddCommand(new SetRoleAtPositionCommand("setrole", ["sr"]));
     }
 
     public static HudRoleListPanel Panel
@@ -75,10 +76,15 @@ public class RolelistOverrides
     public static int OverrideRolelist(Role role, bool markUnconfirmed)
     {
         if (Panel is null) return -1;
+        int position = FindValidSlot(role);
+        return OverrideRolelist(role, position, markUnconfirmed);
+    }
+    public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
+    {
+        if (Panel is null) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
-        int slotNum = FindValidSlot(role);
-        if (slotNum == -1) return -1;
-        RoleListItem roleListItem = roleListItems[slotNum];
+        if (position == -1) return -1;
+        RoleListItem roleListItem = roleListItems[position];
         FactionType validFaction1 = FactionType.NONE;
         FactionType validFaction2 = FactionType.NONE;
         RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
@@ -120,7 +126,7 @@ public class RolelistOverrides
             roleListItem.faction2 = FactionType.NONE;
         }
         Panel.UpdateRoleList();
-        return slotNum;
+        return position;
     }
 
     public static bool CheckRole(Role role)

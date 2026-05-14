@@ -39,7 +39,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         }
         if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
 
-        Role role = GetRole(args);
+        Role role = GetRole(args[0]);
 
         if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
 
@@ -57,9 +57,9 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         return new(true, "success");
     }
 
-    public Role GetRole(string[] args)
+    public Role GetRole(string arg)
     {
-        int roleId = Int32.Parse(Regex.Match(args[0], @"\d+").Value);
+        int roleId = Int32.Parse(Regex.Match(arg, @"\d+").Value);
         Role role = (Role)roleId;
 
         return role;
@@ -155,5 +155,70 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
     public string GetHelpMessage()
     {
         return "<b>/undo - Undo the last override made";
+    }
+}
+
+public class SetRoleAtPositionCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+{
+    public override Tuple<bool, string> Execute(string[] args)
+    {
+        GamePhase gamePhase = Pepper.GetGamePhase();
+        int listPosition;
+        bool markUnconfirmed = false;
+
+        if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+
+        if (RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+
+        if (args.Length == 0) return new(false, "Missing two arguments: <role> and <position>");
+        if (args.Length == 1) return new(false, "Missing argument: <position>");
+
+        try
+        {
+            listPosition = Int32.Parse(args[1].Trim()) - 1;
+        }
+        catch
+        {
+            return new(false, "Second argument is not a valid number");
+        }
+
+        foreach (string arg in args)
+        {
+            if (arg.Contains("?")) markUnconfirmed = true;
+        }
+
+        if (listPosition < 0 || listPosition >= RolelistOverrides.Panel.roleListItems.Count) return new(false, $"Invalid position: {args[1]} (Can't be under 1 or above list count)");
+
+        if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
+        Role role = GetRole(args[0]);
+
+        if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
+
+        string roleMention = $"[[#{(int)role}]]";
+        string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
+
+        if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
+
+        int result = RolelistOverrides.OverrideRolelist(role, listPosition, markUnconfirmed);
+
+        if (result == -1) return new(false, $"Unable to add {roleMention} to list at {listPosition+1}");
+
+        FeedbackHelper.SendFeedbackMessage($"Set {roleMention} override to rolelist at position {listPosition + 1}" + markUnconfstr);
+        RolelistOverrides.overriddenRoles.Add(new(role, listPosition));
+
+        return new(true, "success");
+    }
+
+    public Role GetRole(string arg)
+    {
+        int roleId = Int32.Parse(Regex.Match(arg, @"\d+").Value);
+        Role role = (Role)roleId;
+
+        return role;
+    }
+
+    public string GetHelpMessage()
+    {
+        return "<b>/setrole <role> <positon> or /sr - Set a role at a specific position on the rolelist";
     }
 }
