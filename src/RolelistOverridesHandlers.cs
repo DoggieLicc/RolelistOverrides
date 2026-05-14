@@ -66,6 +66,7 @@ class Handler
     internal static void HandleRole(Role role)
     {
         // Don't do anything if the solo role is in the rolelist already
+        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return;
         foreach (RoleListItem roleListItem in RolelistOverrides.Panel.roleListItems)
         {
             if (roleListItem.role == role && roleListItem.faction != FactionType.NONE && roleListItem.role2 == Role.NONE) return;

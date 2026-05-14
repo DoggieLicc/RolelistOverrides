@@ -26,6 +26,25 @@ public class RolelistOverrides
     public static List<RoleDeckSlot> originalRoleListItems = new List<RoleDeckSlot>();
     private static HudRoleListPanel _panel = null;
 
+    public static List<Role> vanillaOutliers = new List<Role>()
+    {
+        Role.VAMPIRE,
+        Role.CURSED_SOUL,
+        Role.CATALYST,
+        Role.CULTIST,
+        Role.PILGRIM,
+        Role.COVENITE
+    };
+
+    public static List<Role> btosOutliers = new List<Role>()
+    {
+        Role.VAMPIRE,
+        Role.CURSED_SOUL,
+        RolePlus.JACKAL,
+        RolePlus.CATALYST,
+        RolePlus.CULTIST
+    };
+
     public static void Start()
     {
         Console.WriteLine("RolelistOverrides works!");
@@ -186,6 +205,7 @@ public class RolelistOverrides
             }
             if (roleDeckSlot.Role1 == roleDeckSlot.Role2) continue;
             if (roleDeckSlot.Role1 == role && roleDeckSlot.Role2 == Role.NONE) continue;
+            if (!CheckOutlierValidity(role, roleDeckSlot)) continue;
             if (roleDeckSlot.Role1 == role || (roleDeckSlot.Role2 == role && role != Role.NONE))
             {
                 Console.WriteLine($"RLO Role {role} match for slot {index}");
@@ -244,6 +264,28 @@ public class RolelistOverrides
             return validSlotsNCount[0].Item1;
         }
         return -1;
+    }
+
+    public static bool CheckOutlierValidity(Role role, RoleDeckSlot slot)
+    {
+        if (slot.Role1 == role || slot.Role2 == role) return true;
+        if (Panel.roleListItems.Count == 0) return true;
+        List<RoleListItem> modifiers = Panel.modifierListItems;
+        if (!BTOSInfo.IS_MODDED)
+        {
+            if (!vanillaOutliers.Contains(role)) return true;
+            foreach (RoleListItem modifier in modifiers)
+            {
+                if (modifier.role == Role.ALL_OUTLIERS) return true;
+            }
+            return false;
+        }
+        if (!btosOutliers.Contains(role)) return true;
+        foreach (RoleListItem modifier in modifiers)
+        {
+            if (modifier.role == (Role)231) return true;
+        }
+        return false;
     }
 
     public static void SaveOriginalList()

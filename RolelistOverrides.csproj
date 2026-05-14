@@ -40,4 +40,8 @@
       <EmbeddedResource Include="res\thumbnail.png" />
   </ItemGroup>
 
+  <Target Name="Copy" AfterTargets="Build" Condition="'$(SteamLibraryPath)' != ''">
+	  <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SteamLibraryPath)/steamapps/common/Town of Salem 2/SalemModLoader/Mods"></Copy>
+  </Target>
+
 </Project>
