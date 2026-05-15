@@ -19,7 +19,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         if (args.Length == 0) return new(false, "No role specified.");
 
@@ -144,7 +144,7 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
 
     public string GetHelpMessage()
     {
-        return "<b>/undo - Undo the last override made";
+        return "<b>/undo - Undo the last override made. Cangitnot undo automatic overrides";
     }
 }
 
@@ -158,7 +158,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         if (args.Length == 0) return new(false, "Missing two arguments: <role> and <position>");
         if (args.Length == 1) return new(false, "Missing argument: <position>");
