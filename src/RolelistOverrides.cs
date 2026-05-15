@@ -15,13 +15,14 @@ using CommandLib.API;
 
 using RolelistOverrides.Commands;
 using RolelistOverrides.Handlers;
+using Mote.Core;
 
 namespace RolelistOverrides;
 
 [Mod.SalemMod]
 public class RolelistOverrides
 {
-    public static List<Tuple<Role, int>>  overriddenRoles = [];
+    public static List<Tuple<Role, int>> overriddenRoles = [];
     public static List<RoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
 
@@ -60,6 +61,8 @@ public class RolelistOverrides
         CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
         CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
         CommandRegistry.AddCommand(new SetRoleAtPositionCommand("setrole", ["sr"]));
+        CommandRegistry.AddCommand(new RemoveRoleCommand("removerole", ["rr"]));
+        CommandRegistry.AddCommand(new RemoveAtCommand("removeat", ["ra"]));
     }
 
     public static HudRoleListPanel Panel
@@ -201,8 +204,28 @@ public class RolelistOverrides
         TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
         roleLabelText.fontStyle |= FontStyles.Italic;
 
+        overriddenRoles.RemoveAll(o => o.Item2 == position);
         overriddenRoles.Add(new(role, position));
         return position;
+    }
+
+    public static bool RemoveOverride(int position)
+    {
+        if (!CheckPanel()) return false;
+        if (position == -1) return false;
+        List<RoleListItem> roleListItems = Panel.roleListItems;
+        if (originalRoleListItems.Count == 0) SaveOriginalList();
+        if (roleListItems.Count <= position) return false;
+
+        RoleDeckSlot roleDeckSlot = originalRoleListItems[position];
+        roleListItems[position].SetRole(roleDeckSlot);
+
+        TMP_Text roleLabelText = roleListItems[position].roleLabel.GetComponent<TMP_Text>();
+        roleLabelText.fontStyle &= ~FontStyles.Italic;
+
+        overriddenRoles.RemoveAll(o => o.Item2 == position);
+
+        return true;
     }
 
     public static bool CheckRole(Role role)

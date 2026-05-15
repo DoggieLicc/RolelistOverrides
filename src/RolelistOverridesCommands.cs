@@ -9,6 +9,7 @@ using CommandLib.API;
 using CommandLib.Util;
 
 using RolelistOverrides.Names;
+using Game.Interface;
 
 namespace RolelistOverrides.Commands;
 
@@ -84,16 +85,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
     public string GetHelpMessage()
     {
-        return """
-        <b>/addrole <Role> [Faction] [?] or /ar - Add a role override to the current rolelist\n
-          <Role> - The role to add to the rolelist. Can be a role mention, role name, or short role name (dep, arso, etc.)
-                   If theres a faction override in the role mention, it will automatically use that for [Faction]
-          [Faction] - (Optional) Specify a faction. Specifing a faction will prioritize slots which match this faction
-                      (Example: If there are two slots available, Common Town & Random Town (Vampire), by default using "/addrole Vigilante" would override the Common Town slot as its smaller. By using "/addrole Vigilante Vampire" instead, it would prioritize the "Random Town (Vampire)" slot)
-          [?] - (Optional) Add ? to mark the override as "unconfirmed"
-                Unconfirmed overrides appear as gray, and are able to be overriden
-                (Example: If there is only one Town Power slot, and you use "/addrole Jailor ?", it will override that slot with a grey Jailor. Later, when the Mayor reveals, it will automatically replace that override with Mayor (Assuming Auto Overrides are enabled))
-        """;
+        return "<b>/addrole <Role> [Faction] [?] or /ar - Add a role override to the current rolelist";
     }
 }
 
@@ -134,14 +126,24 @@ public class ShowOriginalListCommand(string name, string[] aliases = null, strin
         if (RolelistOverrides.originalRoleListItems.Count == 0) RolelistOverrides.SaveOriginalList();
 
         string rlMessage = "Original Rolelist:\n";
+        int count = 1;
         foreach (RoleDeckSlot roleDeckSlot in RolelistOverrides.originalRoleListItems)
         {
-            string slotMessage = $"[[#{(int)roleDeckSlot.Role1},{(int)roleDeckSlot.Faction1}]]";
+            string slotMessage = $"({count}) [[#{(int)roleDeckSlot.Role1},{(int)roleDeckSlot.Faction1}]]";
             if (roleDeckSlot.Role2 != Role.NONE)
             {
                 slotMessage += $" - [[#{(int)roleDeckSlot.Role2},{(int)roleDeckSlot.Faction2}]]";
             }
+            foreach (Tuple<Role, int> overriddenRole in RolelistOverrides.overriddenRoles)
+            {
+                if (overriddenRole.Item2 == count-1)
+                {
+                    slotMessage += "*";
+                    break;
+                }
+            }
             rlMessage += slotMessage + "\n";
+            count++;
         }
 
         FeedbackHelper.SendFeedbackMessage(rlMessage.Trim());
@@ -237,13 +239,90 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
     public string GetHelpMessage()
     {
-        return """
-        <b>/setrole <Role> <Position> [?] or /ar - Add a role override to the current rolelist\n
-          <Role> - The role to set to the rolelist. Can be a role mention, role name, or short role name (dep, arso, etc.)
-          <Position> - The position in the rolelist to override. The first slot is numbered 1.
-          [?] - (Optional) Add ? to mark the override as "unconfirmed"
-                Unconfirmed overrides appear as gray, and are able to be overriden
-                (Example: If there is only one Town Power slot, and you use "/addrole Jailor ?", it will override that slot with a grey Jailor. Later, when the Mayor reveals, it will automatically replace that override with Mayor (Assuming Auto Overrides are enabled))
-        """;
+        return "<b>/setrole <Role> <Position> [?] or /ar - Add a role override to the current rolelist";
+    }
+}
+
+public class RemoveRoleCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+{
+    public override Tuple<bool, string> Execute(string[] args)
+    {
+        GamePhase gamePhase = Pepper.GetGamePhase();
+
+        if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.overriddenRoles.Count == 0) return new(false, "There are no overrides present");
+        if (args.Length == 0) return new(false, "No role specified.");
+
+        Tuple<Role, FactionType> factionedRole = ArgumentParser.GetFactionedRole(args);
+        Role role = factionedRole.Item1;
+        FactionType faction = factionedRole.Item2;
+        bool success = false;
+        int removedPosition = -1;
+
+        string factionMention = faction != FactionType.NONE ? $",{(int)faction}" : "";
+        string roleMention = $"[[#{(int)role}{factionMention}]]";
+
+        if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
+
+        foreach (Tuple<Role, int> overridenRole in Enumerable.Reverse(RolelistOverrides.overriddenRoles))
+        {
+            if (overridenRole.Item1 != role) continue;
+            if (faction != FactionType.NONE)
+            {
+                RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[overridenRole.Item2];
+                if (faction != roleListItem.faction) continue;
+            }
+            success = RolelistOverrides.RemoveOverride(overridenRole.Item2);
+            if (success)
+            {
+                removedPosition = overridenRole.Item2;
+                break;
+            }
+        }
+
+        if (!success) return new(false, $"Unable to find an override to remove for {roleMention}");
+        FeedbackHelper.SendFeedbackMessage($"Removed override for {roleMention} at position {removedPosition}");
+
+        return new(true, "success");
+    }
+
+    public string GetHelpMessage()
+    {
+        return "<b>/removerole <Role> [Faction] or /rr - Remove a role override from the rolelist. Specify a faction to only remove an override matching that faction";
+    }
+}
+
+public class RemoveAtCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
+{
+    public override Tuple<bool, string> Execute(string[] args)
+    {
+        GamePhase gamePhase = Pepper.GetGamePhase();
+
+        if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.overriddenRoles.Count == 0) return new(false, "There are no overrides present");
+        if (args.Length == 0) return new(false, "No position specified.");
+
+        int position;
+
+        try
+        {
+            position = Int32.Parse(args[0].Trim()) - 1;
+        }
+        catch
+        {
+            return new(false, "Argument is not a valid number");
+        }
+
+        bool success = RolelistOverrides.RemoveOverride(position);
+        if (!success) return new(false, $"Unable to find an override to remove at {position}");
+
+        return new(true, "success");
+    }
+
+    public string GetHelpMessage()
+    {
+        return "<b>/removeat <Position> or /ra - Remove a role override at the list position";
     }
 }
