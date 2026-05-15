@@ -10,7 +10,6 @@ using Game.Interface;
 using Game.Simulation;
 using Server.Shared.State;
 using Server.Shared.Info;
-using UnityEngine.UI;
 
 using CommandLib.API;
 
@@ -22,29 +21,29 @@ namespace RolelistOverrides;
 [Mod.SalemMod]
 public class RolelistOverrides
 {
-    public static List<Tuple<Role, int>>  overriddenRoles = new List<Tuple<Role, int>>();
-    public static List<RoleDeckSlot> originalRoleListItems = new List<RoleDeckSlot>();
+    public static List<Tuple<Role, int>>  overriddenRoles = [];
+    public static List<RoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
 
-    public static List<Role> vanillaOutliers = new List<Role>()
-    {
+    public static List<Role> vanillaOutliers =
+    [
         Role.VAMPIRE,
         Role.CURSED_SOUL,
         Role.CATALYST,
         Role.CULTIST,
         Role.PILGRIM,
         Role.COVENITE
-    };
+    ];
 
-    public static List<Role> btosOutliers = new List<Role>()
-    {
+    public static List<Role> btosOutliers =
+    [
         Role.VAMPIRE,
         Role.CURSED_SOUL,
         RolePlus.JACKAL,
         RolePlus.CATALYST,
         RolePlus.CULTIST
-    };
-    public static Dictionary<Role, Role> acolyteToHorsemen = new Dictionary<Role, Role>
+    ];
+    public static Dictionary<Role, Role> acolyteToHorsemen = new()
     {
         {Role.PLAGUEBEARER, Role.PESTILENCE},
         {Role.BERSERKER, Role.WAR},
@@ -76,6 +75,12 @@ public class RolelistOverrides
             }
             return _panel;
         }
+    }
+
+    public static bool CheckPanel()
+    {
+        if (Panel is null || Panel.roleListItems.Count == 0) return false;
+        return true;
     }
 
     public static void Reset()
@@ -113,7 +118,7 @@ public class RolelistOverrides
 
     public static int OverrideRolelistIfNotExist(Role role, FactionType faction = FactionType.NONE, int position = -1, bool markUnconfirmed = false)
     {
-        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
+        if (!CheckPanel()) return -1;
         if (originalRoleListItems.Count == 0) SaveOriginalList();
 
         int index = -1;
@@ -140,14 +145,14 @@ public class RolelistOverrides
 
     public static int OverrideRolelist(Role role, FactionType faction = FactionType.NONE, bool markUnconfirmed = false)
     {
-        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
+        if (!CheckPanel()) return -1;
         int position = FindValidSlot(role, faction);
         return OverrideRolelist(role, position, markUnconfirmed);
     }
     public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
     {
         if (!CheckRole(role)) return -1;
-        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
+        if (!CheckPanel()) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         if (position == -1) return -1;
         if (originalRoleListItems.Count == 0) SaveOriginalList();
@@ -219,7 +224,7 @@ public class RolelistOverrides
         // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
         // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
         List<RoleListItem> roleListItems = Panel.roleListItems;
-        List<Tuple<int, int>> validSlotsNCount = new List<Tuple<int, int>>();
+        List<Tuple<int, int>> validSlotsNCount = [];
         int index = -1;
         foreach (RoleListItem roleListItem in roleListItems)
         {
@@ -311,7 +316,7 @@ public class RolelistOverrides
     public static bool CheckOutlierValidity(Role role, RoleDeckSlot slot)
     {
         if (slot.Role1 == role || slot.Role2 == role) return true;
-        if (Panel is null || Panel.roleListItems.Count == 0) return true;
+        if (!CheckPanel()) return true;
         List<Role> modifiers = Service.Game.Sim.simulation.roleDeckBuilder.Data.modifierCards;
         if (!BTOSInfo.IS_MODDED)
         {

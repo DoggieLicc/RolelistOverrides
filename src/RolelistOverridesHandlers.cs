@@ -2,24 +2,16 @@ using System;
 using System.Collections.Generic;
 
 using SML;
-using TMPro;
 using BetterTOS2;
-using HarmonyLib;
-using Game.Interface;
-using Game.Simulation;
 using Server.Shared.State;
-using Server.Shared.Info;
 using Server.Shared.Messages;
 using Server.Shared.State.Chat;
-using Shared.Chat;
-
-using CommandLib.Util;
 
 namespace RolelistOverrides.Handlers;
 
 class Handler
 {
-    public static Dictionary<KilledByReason, Role> vanillaKillReasonToRole = new Dictionary<KilledByReason, Role>()
+    public static Dictionary<KilledByReason, Role> vanillaKillReasonToRole = new()
     {
         {KilledByReason.VIGILANTE_SHOT, Role.VIGILANTE},
         {KilledByReason.ARSONIST_IGNITED, Role.ARSONIST},
@@ -33,23 +25,23 @@ class Handler
         {KilledByReason.CRUSADER_ATTACKED, Role.CRUSADER},
         {KilledByReason.TRAPPER_ATTACKED, Role.TRAPPER},
         {KilledByReason.JINX_ATTACKED, Role.JINX},
-        {KilledByReason.PESTILENCE, Role.PESTILENCE},
+        {KilledByReason.PESTILENCE, Role.PLAGUEBEARER},
         {KilledByReason.BERSERKER_ATTACKED, Role.BERSERKER},
         {KilledByReason.PIRATE_ATTACKED, Role.PIRATE},
         {KilledByReason.RITUALIST_ATTACKED, Role.RITUALIST},
-        {KilledByReason.WAR_ATTACKED, Role.WAR},
+        {KilledByReason.WAR_ATTACKED, Role.BERSERKER},
         {KilledByReason.DOOMSAYER_ATTACKED, Role.DOOMSAYER},
         {KilledByReason.SHROUD_ATTACKED, Role.SHROUD},
         {KilledByReason.CONJURER_ATTACKED, Role.CONJURER},
         {KilledByReason.SERIALKILLER_VISITED, Role.SERIALKILLER},
         {KilledByReason.PROSECUTION, Role.PROSECUTOR},
-        {KilledByReason.FAMINE, Role.FAMINE},
+        {KilledByReason.FAMINE, Role.BAKER},
         {KilledByReason.EXECUTIONER_DOOM, Role.EXECUTIONER},
         {KilledByReason.SCURVY, Role.PIRATE},
         {KilledByReason.BOREDOM, Role.JESTER}
     };
 
-    public static Dictionary<KilledByReason, Role> moddedKillReasonToRole = new Dictionary<KilledByReason, Role>()
+    public static Dictionary<KilledByReason, Role> moddedKillReasonToRole = new()
     {
         {KilledByReason.VIGILANTE_SHOT, RolePlus.VIGILANTE},
         {KilledByReason.ARSONIST_IGNITED, RolePlus.ARSONIST},
@@ -63,17 +55,17 @@ class Handler
         {KilledByReason.CRUSADER_ATTACKED, RolePlus.CRUSADER},
         {KilledByReason.TRAPPER_ATTACKED, RolePlus.TRAPPER},
         {KilledByReason.JINX_ATTACKED, RolePlus.JINX},
-        {KilledByReason.PESTILENCE, RolePlus.PESTILENCE},
+        {KilledByReason.PESTILENCE, RolePlus.PLAGUEBEARER},
         {KilledByReason.BERSERKER_ATTACKED, RolePlus.BERSERKER},
         {KilledByReason.PIRATE_ATTACKED, RolePlus.PIRATE},
         {KilledByReason.RITUALIST_ATTACKED, RolePlus.RITUALIST},
-        {KilledByReason.WAR_ATTACKED, RolePlus.WAR},
+        {KilledByReason.WAR_ATTACKED, RolePlus.BERSERKER},
         {KilledByReason.DOOMSAYER_ATTACKED, RolePlus.DOOMSAYER},
         {KilledByReason.SHROUD_ATTACKED, RolePlus.SHROUD},
         {KilledByReason.CONJURER_ATTACKED, RolePlus.CONJURER},
         {KilledByReason.SERIALKILLER_VISITED, RolePlus.SERIAL_KILLER},
         {KilledByReason.PROSECUTION, RolePlus.PROSECUTOR},
-        {KilledByReason.FAMINE, RolePlus.FAMINE},
+        {KilledByReason.FAMINE, RolePlus.BAKER},
         {KilledByReason.EXECUTIONER_DOOM, RolePlus.EXECUTIONER},
         {KilledByReason.SCURVY, RolePlus.PIRATE},
         {KilledByReason.BOREDOM, RolePlus.JESTER},
@@ -143,6 +135,7 @@ class Handler
         {
             killedFaction = killRecord.hiddenPlayerFaction;
         }
+        if (killedRole == Role.STONED) killedRole = Role.MEDUSA;
         Console.WriteLine($"RLO Adding override for {killedRole} on death");
         RolelistOverrides.OverrideRolelistIfNotExist(killedRole, killedFaction);
     }
@@ -162,7 +155,7 @@ class Handler
 
     internal static void HandleRole(Role role)
     {
-        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return;
+        if (!RolelistOverrides.CheckPanel()) return;
         Console.WriteLine($"RLO Adding override for {role} on reveal");
         RolelistOverrides.OverrideRolelistIfNotExist(role);
     }
@@ -170,7 +163,7 @@ class Handler
     internal static void HandleOnGameStart()
     {
         if (!ModSettings.GetBool("Auto Override Team")) return;
-        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return;
+        if (!RolelistOverrides.CheckPanel()) return;
         for (int i = 0; i < RolelistOverrides.Panel.roleListItems.Count; i++)
         {
             Role playerRole = Pepper.GetDiscussionPlayerRoleIfKnown(i);

@@ -54,7 +54,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         if (args.Length == 0) return new(false, "No role specified.");
 
@@ -130,7 +130,7 @@ public class ShowOriginalListCommand(string name, string[] aliases = null, strin
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
         if (RolelistOverrides.originalRoleListItems.Count == 0) RolelistOverrides.SaveOriginalList();
 
         string rlMessage = "Original Rolelist:\n";
@@ -165,7 +165,7 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
 
         if (RolelistOverrides.overriddenRoles.Count == 0) return new(false, "There are no overrides present");
 
-        if (RolelistOverrides.originalRoleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         Tuple<Role, int> lastOverride = RolelistOverrides.overriddenRoles.Last();
         RolelistOverrides.Panel.roleListItems[lastOverride.Item2].SetRole(RolelistOverrides.originalRoleListItems[lastOverride.Item2]);
@@ -195,7 +195,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (!RolelistOverrides.CheckPanel()) return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
         if (args.Length == 0) return new(false, "Missing two arguments: <role> and <position>");
         if (args.Length == 1) return new(false, "Missing argument: <position>");
