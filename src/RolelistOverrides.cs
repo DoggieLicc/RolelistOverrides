@@ -145,11 +145,9 @@ public class RolelistOverrides
         RoleListItem roleListItem = roleListItems[position];
         FactionType validFaction1 = FactionType.NONE;
         FactionType validFaction2 = FactionType.NONE;
-        RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
-        RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
         if (roleListItem.faction != FactionType.NONE)
         {
-            SharedRoleData.TryGetRoleBucket(roleListItem.role, out roleBucket1);
+            SharedRoleData.TryGetRoleBucket(roleListItem.role, out RoleBucket roleBucket1);
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
                 if (roleBucket1.roles.Contains(role)) validFaction1 = roleListItem.faction;
@@ -157,7 +155,7 @@ public class RolelistOverrides
         }
         if (roleListItem.role2 != Role.NONE && roleListItem.faction2 != FactionType.NONE)
         {
-            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out roleBucket2);
+            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out RoleBucket roleBucket2);
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
                 if (roleBucket2.roles.Contains(role)) validFaction2 = roleListItem.faction2;
@@ -185,7 +183,6 @@ public class RolelistOverrides
         }
 
         Panel.UpdateRoleList();
-        roleListItem.RefreshLabel();
 
         TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
         roleLabelText.fontStyle |= FontStyles.Italic;
@@ -198,13 +195,14 @@ public class RolelistOverrides
     {
         if (role == Role.NONE) return false;
         if (role == Role.FAMINE || role == Role.WAR || role == Role.PESTILENCE || role == Role.DEATH) return true;
-        if (!BTOSInfo.IS_MODDED)
-        {
-            if (role < Role.ROLE_COUNT) return true;
-            return false;
-        }
-        if (role < RolePlus.ROLE_COUNT) return true;
-        return false;
+        if (!BTOSInfo.IS_MODDED) return role < Role.ROLE_COUNT;
+        return role < RolePlus.ROLE_COUNT;
+    }
+
+    public static bool CheckFaction(FactionType faction)
+    {
+        if (!BTOSInfo.IS_MODDED) return faction < FactionType.UNKNOWN;
+        return faction < FactionTypePlus.FACTION_COUNT;
     }
 
     public static int FindValidSlot(Role role, FactionType faction)
@@ -306,6 +304,7 @@ public class RolelistOverrides
         if (!BTOSInfo.IS_MODDED)
         {
             if (!vanillaOutliers.Contains(role)) return true;
+            if (slot.Role1 == RolePlus.NEUTRAL_SPECIAL || slot.Role2 == RolePlus.NEUTRAL_SPECIAL) return true;
             foreach (RoleListItem modifier in modifiers)
             {
                 if (modifier.role == Role.ALL_OUTLIERS) return true;

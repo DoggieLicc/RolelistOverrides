@@ -8,7 +8,39 @@ using Server.Shared.State;
 using CommandLib.API;
 using CommandLib.Util;
 
+using RolelistOverrides.Names;
+
 namespace RolelistOverrides.Commands;
+
+public class ArgumentParser{
+    public static Tuple<Role, FactionType> GetFactionedRole(string[] args)
+    {
+        string pattern = @"\[\[#(\d+)(?:,(\d+))?\]\]";
+
+        if (args.Length == 0) return new(Role.NONE, FactionType.NONE);
+        
+        Match match = Regex.Match(args[0], pattern);
+        Role role;
+
+        if (match.Success)
+        {
+            int roleId = int.Parse(match.Groups[1].Value);
+
+            int factionId = match.Groups[2].Success ? int.Parse(match.Groups[2].Value) : 0;
+
+            role = (Role)roleId;
+            FactionType faction = (FactionType)factionId;
+
+            if (!RolelistOverrides.CheckRole(role) || !RolelistOverrides.CheckFaction(faction)) return new(Role.NONE, FactionType.NONE);
+
+            return new(role, faction);
+        }
+
+        //todo: mentionless parser
+        role = NameUtils.NameToRole(args[0]);
+        return new(role, FactionType.NONE);
+    }
+}
 
 public class AddRoleCommand(string name, string[] aliases = null, string harmonyId = null) : Command(name, harmonyId, aliases), IHelpMessage
 {
@@ -27,30 +59,23 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         {
             if (arg.Contains("?")) markUnconfirmed = true;
         }
-        if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
 
-        Role role = GetRole(args[0]);
+        Tuple<Role, FactionType> factionedRole = ArgumentParser.GetFactionedRole(args);
+        Role role = factionedRole.Item1;
+        FactionType faction = factionedRole.Item2;
 
         if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
 
         string roleMention = $"[[#{(int)role}]]";
         
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
-        int slotNum = RolelistOverrides.OverrideRolelist(role, markUnconfirmed: markUnconfirmed);
+        int slotNum = RolelistOverrides.OverrideRolelist(role, faction, markUnconfirmed: markUnconfirmed);
         if (slotNum == -1) return new(false, $"Failed to add {roleMention} override, there were no valid slots");
 
         string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
         FeedbackHelper.SendFeedbackMessage($"Added {roleMention} override to rolelist at position {slotNum + 1}" + markUnconfstr);
 
         return new(true, "success");
-    }
-
-    public Role GetRole(string arg)
-    {
-        int roleId = Int32.Parse(Regex.Match(arg, @"\d+").Value);
-        Role role = (Role)roleId;
-
-        return role;
     }
 
     public string GetHelpMessage()
@@ -179,8 +204,8 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
         if (listPosition < 0 || listPosition >= RolelistOverrides.Panel.roleListItems.Count) return new(false, $"Invalid position: {args[1]} (Can't be under 1 or above list count)");
 
-        if (!Regex.IsMatch(args[0], @"\[{2}#\d+\]{2}\Z")) return new(false, "Invalid role format, #Role required");
-        Role role = GetRole(args[0]);
+        Tuple<Role, FactionType> factionedRole = ArgumentParser.GetFactionedRole(args);
+        Role role = factionedRole.Item1;
 
         if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
 
@@ -196,14 +221,6 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
         FeedbackHelper.SendFeedbackMessage($"Set {roleMention} override to rolelist at position {listPosition + 1}" + markUnconfstr);
 
         return new(true, "success");
-    }
-
-    public Role GetRole(string arg)
-    {
-        int roleId = Int32.Parse(Regex.Match(arg, @"\d+").Value);
-        Role role = (Role)roleId;
-
-        return role;
     }
 
     public string GetHelpMessage()
