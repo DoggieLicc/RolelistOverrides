@@ -102,8 +102,29 @@ class Handler
                 case GameFeedbackMessage.MARSHAL_TRIBUNAL:
                     if (!BTOSInfo.IS_MODDED) revealedRole = Role.MARSHAL;
                     break;
+                case GameFeedbackMessage.FAMINE_HAS_EMERGED:
+                    revealedRole = Role.BAKER;
+                    break;
+                case GameFeedbackMessage.PESTILENCE_HAS_EMERGED:
+                    revealedRole = Role.PESTILENCE;
+                    break;
+                case GameFeedbackMessage.WAR_HAS_EMERGED:
+                    revealedRole = Role.BERSERKER;
+                    break;
+                case GameFeedbackMessage.DEATH_HAS_EMERGED:
+                    revealedRole = Role.SOULCOLLECTOR;
+                    break;
                 case (GameFeedbackMessage)1019:
-                    if (!BTOSInfo.IS_MODDED) revealedRole = RolePlus.MARSHAL;
+                    if (BTOSInfo.IS_MODDED) revealedRole = RolePlus.MARSHAL;
+                    break;
+                case (GameFeedbackMessage)1021:
+                    if (BTOSInfo.IS_MODDED) revealedRole = RolePlus.JUDGE;
+                    break;
+                case (GameFeedbackMessage)1032:
+                    if (BTOSInfo.IS_MODDED) revealedRole = RolePlus.STARSPAWN;
+                    break;
+                case (GameFeedbackMessage)1097:
+                    if (BTOSInfo.IS_MODDED) revealedRole = RolePlus.WARLOCK;
                     break;
             }
             if (revealedRole != Role.NONE) HandleRole(revealedRole);

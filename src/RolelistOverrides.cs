@@ -44,6 +44,14 @@ public class RolelistOverrides
         RolePlus.CATALYST,
         RolePlus.CULTIST
     };
+    public static Dictionary<Role, Role> acolyteToHorsemen = new Dictionary<Role, Role>
+    {
+        {Role.PLAGUEBEARER, Role.PESTILENCE},
+        {Role.BERSERKER, Role.WAR},
+        {Role.BAKER, Role.FAMINE},
+        {Role.SOULCOLLECTOR, Role.DEATH},
+        {RolePlus.WARLOCK, Role.DEATH} //Warlock
+    };
 
     public static void Start()
     {
@@ -123,6 +131,7 @@ public class RolelistOverrides
             }
             if (roleDeckSlot.Role2 != Role.NONE) continue;
             if (roleDeckSlot.Role1 == role) return -1;
+            if (acolyteToHorsemen.ContainsKey(role) && roleDeckSlot.Role1 == acolyteToHorsemen[role]) return -1;
         }
 
         if (position == -1) position = FindValidSlot(role, faction);
@@ -222,9 +231,9 @@ public class RolelistOverrides
 
             if (originalRoleListItems.Count == 0) SaveOriginalList();
             // Get original slot if marked as unconfirmed
-            if (roleListItem.faction == FactionType.NONE && !CheckRole(role))
+            if (roleListItem.faction == FactionType.NONE && CheckRole(role))
             {
-                //Console.WriteLine($"RLO Using original slot for slot {index}");
+                Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 count = 100; // High count so other slots get priority
             }
