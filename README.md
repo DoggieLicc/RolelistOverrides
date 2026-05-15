@@ -4,10 +4,8 @@ Add Role overrides to your rolelist
 
 TODO:
   - More testing (duh) in both vanilla and modded
-  - Option to auto add override for your role (and teammates? might be tricky with retrains)
-  - Option to auto add overrides for death causes
   - Option to auto add overrides for PMer/Baker reveals
-  - Check Faction Caps (maybe)
-  - Check Role caps & Role-bucket caps
   - Be able to add roles with just their name or shortname
-  - /removerole rr command
+  - Be able to specify faction in commands
+  - use modpagelib
+  - /removerole rr command?

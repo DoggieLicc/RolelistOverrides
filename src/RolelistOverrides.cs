@@ -121,7 +121,7 @@ public class RolelistOverrides
             {
                 roleDeckSlot = new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
             }
-            if (roleDeckSlot.Role2 == Role.NONE) continue;
+            if (roleDeckSlot.Role2 != Role.NONE) continue;
             if (roleDeckSlot.Role1 == role) return -1;
         }
 
