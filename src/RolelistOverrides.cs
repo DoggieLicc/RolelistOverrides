@@ -222,7 +222,7 @@ public class RolelistOverrides
 
             if (originalRoleListItems.Count == 0) SaveOriginalList();
             // Get original slot if marked as unconfirmed
-            if (roleListItem.faction == FactionType.NONE)
+            if (roleListItem.faction == FactionType.NONE && !CheckRole(role))
             {
                 //Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
@@ -263,6 +263,8 @@ public class RolelistOverrides
                     isValid = true;
                 }
             }
+            if (!BTOSInfo.IS_MODDED && vanillaOutliers.Contains(role) && roleDeckSlot.Role1 == Role.ANY) isValid = true;
+            if (BTOSInfo.IS_MODDED && btosOutliers.Contains(role) && (roleDeckSlot.Role1 == RolePlus.ANY || roleDeckSlot.Role1 == RolePlus.FLEXIBLE_ANY)) isValid = true;
             // Add high count for slots which don't match the faction
             if (faction != FactionType.NONE)
             {
@@ -279,6 +281,7 @@ public class RolelistOverrides
                 {
                     if (roleBucket2.roles.Contains(role) && roleDeckSlot.Faction2 == faction) addWrongFactionPenalty = false;
                 }
+                if (BTOSInfo.IS_MODDED && faction == FactionTypePlus.JACKAL && role != RolePlus.JACKAL) addWrongFactionPenalty = false;
                 if (addWrongFactionPenalty)
                 {
                     count += 200;
@@ -299,22 +302,24 @@ public class RolelistOverrides
     public static bool CheckOutlierValidity(Role role, RoleDeckSlot slot)
     {
         if (slot.Role1 == role || slot.Role2 == role) return true;
-        if (Panel.roleListItems.Count == 0) return true;
-        List<RoleListItem> modifiers = Panel.modifierListItems;
+        if (Panel is null || Panel.roleListItems.Count == 0) return true;
+        List<Role> modifiers = Service.Game.Sim.simulation.roleDeckBuilder.Data.modifierCards;
         if (!BTOSInfo.IS_MODDED)
         {
             if (!vanillaOutliers.Contains(role)) return true;
-            if (slot.Role1 == RolePlus.NEUTRAL_SPECIAL || slot.Role2 == RolePlus.NEUTRAL_SPECIAL) return true;
-            foreach (RoleListItem modifier in modifiers)
+            
+            foreach (Role modifier in modifiers)
             {
-                if (modifier.role == Role.ALL_OUTLIERS) return true;
+                if (modifier == Role.ALL_OUTLIERS) return true;
             }
             return false;
         }
         if (!btosOutliers.Contains(role)) return true;
-        foreach (RoleListItem modifier in modifiers)
+        if (slot.Role1 == RolePlus.NEUTRAL_SPECIAL || slot.Role2 == RolePlus.NEUTRAL_SPECIAL) return true;
+        foreach (Role modifier in modifiers)
         {
-            if (modifier.role == (Role)231) return true;
+            Console.WriteLine($"RLO modifier {modifier} ({(int)modifier})");
+            if (modifier == (Role)231) return true;
         }
         return false;
     }

@@ -21,6 +21,7 @@ public class ArgumentParser{
         
         Match match = Regex.Match(args[0], pattern);
         Role role;
+        FactionType faction = FactionType.NONE;
 
         if (match.Success)
         {
@@ -29,16 +30,18 @@ public class ArgumentParser{
             int factionId = match.Groups[2].Success ? int.Parse(match.Groups[2].Value) : 0;
 
             role = (Role)roleId;
-            FactionType faction = (FactionType)factionId;
+            faction = (FactionType)factionId;
+
+            if (faction == FactionType.NONE && args.Length >= 2) faction = NameUtils.NameToFaction(args[1]);
 
             if (!RolelistOverrides.CheckRole(role) || !RolelistOverrides.CheckFaction(faction)) return new(Role.NONE, FactionType.NONE);
 
             return new(role, faction);
         }
 
-        //todo: mentionless parser
         role = NameUtils.NameToRole(args[0]);
-        return new(role, FactionType.NONE);
+        if (args.Length >= 2) faction = NameUtils.NameToFaction(args[1]);
+        return new(role, faction);
     }
 }
 
@@ -66,7 +69,8 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
         if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
 
-        string roleMention = $"[[#{(int)role}]]";
+        string factionMention = faction != FactionType.NONE ? $",{(int)faction}" : "";
+        string roleMention = $"[[#{(int)role}{factionMention}]]";
         
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
         int slotNum = RolelistOverrides.OverrideRolelist(role, faction, markUnconfirmed: markUnconfirmed);
@@ -80,7 +84,16 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
     public string GetHelpMessage()
     {
-        return "<b>/addrole <Role> or /ar - Add a role override to the current rolelist";
+        return """
+        <b>/addrole <Role> [Faction] [?] or /ar - Add a role override to the current rolelist\n
+          <Role> - The role to add to the rolelist. Can be a role mention, role name, or short role name (dep, arso, etc.)
+                   If theres a faction override in the role mention, it will automatically use that for [Faction]
+          [Faction] - (Optional) Specify a faction. Specifing a faction will prioritize slots which match this faction
+                      (Example: If there are two slots available, Common Town & Random Town (Vampire), by default using "/addrole Vigilante" would override the Common Town slot as its smaller. By using "/addrole Vigilante Vampire" instead, it would prioritize the "Random Town (Vampire)" slot)
+          [?] - (Optional) Add ? to mark the override as "unconfirmed"
+                Unconfirmed overrides appear as gray, and are able to be overriden
+                (Example: If there is only one Town Power slot, and you use "/addrole Jailor ?", it will override that slot with a grey Jailor. Later, when the Mayor reveals, it will automatically replace that override with Mayor (Assuming Auto Overrides are enabled))
+        """;
     }
 }
 
@@ -117,9 +130,8 @@ public class ShowOriginalListCommand(string name, string[] aliases = null, strin
 
         if (gamePhase != GamePhase.PLAY) return new(false, "This command is only usable during gameplay");
 
-        if (RolelistOverrides.overriddenRoles.Count == 0) return new(false, "There are no overrides present");
-
-        if (RolelistOverrides.originalRoleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return new(false, "The rolelist is empty for some reason (likely replay mod)");
+        if (RolelistOverrides.originalRoleListItems.Count == 0) RolelistOverrides.SaveOriginalList();
 
         string rlMessage = "Original Rolelist:\n";
         foreach (RoleDeckSlot roleDeckSlot in RolelistOverrides.originalRoleListItems)
@@ -169,7 +181,7 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
 
     public string GetHelpMessage()
     {
-        return "<b>/undo - Undo the last override made. Cangitnot undo automatic overrides";
+        return "<b>/undo - Undo the last override made";
     }
 }
 
@@ -225,6 +237,13 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
     public string GetHelpMessage()
     {
-        return "<b>/setrole <role> <positon> or /sr - Set a role at a specific position on the rolelist";
+        return """
+        <b>/setrole <Role> <Position> [?] or /ar - Add a role override to the current rolelist\n
+          <Role> - The role to set to the rolelist. Can be a role mention, role name, or short role name (dep, arso, etc.)
+          <Position> - The position in the rolelist to override. The first slot is numbered 1.
+          [?] - (Optional) Add ? to mark the override as "unconfirmed"
+                Unconfirmed overrides appear as gray, and are able to be overriden
+                (Example: If there is only one Town Power slot, and you use "/addrole Jailor ?", it will override that slot with a grey Jailor. Later, when the Mayor reveals, it will automatically replace that override with Mayor (Assuming Auto Overrides are enabled))
+        """;
     }
 }

@@ -308,6 +308,107 @@ public class NameUtils
         _ => Role.NONE
     };
 
+    private static FactionType VanillaNameToFaction(string name) => name switch
+    {
+        "TOWN" => FactionType.TOWN,
+        "COVEN" => FactionType.COVEN,
+        "SERIALKILLER" => FactionType.SERIALKILLER,
+        "ARSONIST" => FactionType.ARSONIST,
+        "WEREWOLF" => FactionType.WEREWOLF,
+        "SHROUD" => FactionType.SHROUD,
+        "APOCALYPSE" => FactionType.APOCALYPSE,
+        "EXECUTIONER" => FactionType.EXECUTIONER,
+        "JESTER" => FactionType.JESTER,
+        "PIRATE" => FactionType.PIRATE,
+        "DOOMSAYER" => FactionType.DOOMSAYER,
+        "VAMPIRE" => FactionType.VAMPIRE,
+        "CURSEDSOUL" => FactionType.CURSED_SOUL,
+        _ => FactionType.NONE
+    };
+
+    private static FactionType BtosNameToFaction(string name) => name switch
+    {
+         "TOWN" => FactionTypePlus.TOWN,
+         "COVEN" => FactionTypePlus.COVEN,
+         "SERIALKILLER" => FactionTypePlus.SERIALKILLER,
+         "ARSONIST" => FactionTypePlus.ARSONIST,
+         "WEREWOLF" => FactionTypePlus.WEREWOLF,
+         "SHROUD" => FactionTypePlus.SHROUD,
+         "APOCALYPSE" => FactionTypePlus.APOCALYPSE,
+         "EXECUTIONER" => FactionTypePlus.EXECUTIONER,
+         "JESTER" => FactionTypePlus.JESTER,
+         "PIRATE" => FactionTypePlus.PIRATE,
+         "DOOMSAYER" => FactionTypePlus.DOOMSAYER,
+         "VAMPIRE" => FactionTypePlus.VAMPIRE,
+         "CURSEDSOUL" => FactionTypePlus.CURSEDSOUL,
+         "JACKAL" => FactionTypePlus.JACKAL,
+         "FROGS" => FactionTypePlus.FROGS,
+         "LIONS" => FactionTypePlus.LIONS,
+         "HAWKS" => FactionTypePlus.HAWKS,
+         "JUDGE" => FactionTypePlus.JUDGE,
+         "AUDITOR" => FactionTypePlus.AUDITOR,
+         "STARSPAWN" => FactionTypePlus.STARSPAWN,
+         "INQUISITOR" => FactionTypePlus.INQUISITOR,
+         "EGOTIST" => FactionTypePlus.EGOTIST,
+         "PANDORA" => FactionTypePlus.PANDORA,
+         "COMPLIANCE" => FactionTypePlus.COMPLIANCE,
+         "LOVERS" => FactionTypePlus.LOVERS,
+        _ => FactionType.NONE
+    };
+
+    private static FactionType VanillaShortNameToFaction(string name) => name switch
+    {
+        "T" => FactionType.TOWN,
+        "C" => FactionType.COVEN,
+        "COV" => FactionType.COVEN,
+        "SK" => FactionType.SERIALKILLER,
+        "ARSO" => FactionType.ARSONIST,
+        "WW" => FactionType.WEREWOLF,
+        "S" => FactionType.SHROUD,
+        "APOC" => FactionType.APOCALYPSE,
+        "A" => FactionType.APOCALYPSE,
+        "EXE" => FactionType.EXECUTIONER,
+        "JEST" => FactionType.JESTER,
+        "RAT" => FactionType.PIRATE,
+        "DOOM" => FactionType.DOOMSAYER,
+        "VAMP" => FactionType.VAMPIRE,
+        "V" => FactionType.VAMPIRE,
+        "CS" => FactionType.CURSED_SOUL,
+        _ => FactionType.NONE
+    };
+
+    private static FactionType BtosShortNameToFaction(string name) => name switch
+    {
+         "T" => FactionTypePlus.TOWN,
+         "C" => FactionTypePlus.COVEN,
+         "COV" => FactionTypePlus.COVEN,
+         "SK" => FactionTypePlus.SERIALKILLER,
+         "ARSO" => FactionTypePlus.ARSONIST,
+         "WW" => FactionTypePlus.WEREWOLF,
+         "APOC" => FactionTypePlus.APOCALYPSE,
+         "A" => FactionTypePlus.APOCALYPSE,
+         "EXE" => FactionTypePlus.EXECUTIONER,
+         "JEST" => FactionTypePlus.JESTER,
+         "RAT" => FactionTypePlus.PIRATE,
+         "DOOM" => FactionTypePlus.DOOMSAYER,
+         "VAMP" => FactionTypePlus.VAMPIRE,
+         "V" => FactionTypePlus.VAMPIRE,
+         "CS" => FactionTypePlus.CURSEDSOUL,
+         "JACK" => FactionTypePlus.JACKAL,
+         "J" => FactionTypePlus.JACKAL,
+         "FROG" => FactionTypePlus.FROGS,
+         "LION" => FactionTypePlus.LIONS,
+         "HAWK" => FactionTypePlus.HAWKS,
+         "JUDGE" => FactionTypePlus.JUDGE,
+         "EGO" => FactionTypePlus.EGOTIST,
+         "E" => FactionTypePlus.EGOTIST,
+         "PAND" => FactionTypePlus.PANDORA,
+         "P" => FactionTypePlus.PANDORA,
+         "COMP" => FactionTypePlus.COMPLIANCE,
+        _ => FactionType.NONE
+    };
+
+
     public static Role NameToRole(string name)
     {
         name = name.Trim().ToUpper();
@@ -322,6 +423,22 @@ public class NameUtils
 
         if (foundRole == Role.NONE) Console.WriteLine($"RLO Unable to get role from {name}");
         return foundRole;
+    }
+
+    public static FactionType NameToFaction(string name)
+    {
+        name = name.Trim().ToUpper();
+        FactionType foundFaction = FactionType.NONE;
+        if (!BTOSInfo.IS_MODDED) foundFaction = VanillaNameToFaction(name);
+        else foundFaction = BtosNameToFaction(name);
+
+        if (foundFaction != FactionType.NONE) return foundFaction;
+
+        if (!BTOSInfo.IS_MODDED) foundFaction = VanillaShortNameToFaction(name);
+        else foundFaction = BtosShortNameToFaction(name);
+
+        if (foundFaction == FactionType.NONE) Console.WriteLine($"RLO Unable to get faction from {name}");
+        return foundFaction;
     }
 
 }
