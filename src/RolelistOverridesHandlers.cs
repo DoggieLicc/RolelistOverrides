@@ -39,7 +39,8 @@ class Handler
                     if (!BTOSInfo.IS_MODDED) revealedRole = Role.MARSHAL;
                     break;
                 case (GameFeedbackMessage)1019:
-                    if (BTOSInfo.IS_MODDED) revealedRole = Role.MARSHAL;
+                    if (!BTOSInfo.IS_MODDED) revealedRole = RolePlus.MARSHAL;
+                    break;
             }
             if (revealedRole != Role.NONE) HandleRole(revealedRole);
         }
@@ -57,23 +58,30 @@ class Handler
         {
             killedFaction = killRecord.hiddenPlayerFaction;
         }
-        // Don't do anything if the solo role is in the rolelist already
-        foreach (RoleListItem roleListItem in RolelistOverrides.Panel.roleListItems)
-        {
-            if (roleListItem.role == killedRole && roleListItem.faction != FactionType.NONE && roleListItem.role2 == Role.NONE) return;
-        }
-        Console.WriteLine($"Adding override for {killedRole} on death");
-        RolelistOverrides.OverrideRolelist(killedRole, killedFaction);
+        Console.WriteLine($"RLO Adding override for {killedRole} on death");
+        RolelistOverrides.OverrideRolelistIfNotExist(killedRole, killedFaction);
     }
+
     internal static void HandleRole(Role role)
     {
-        // Don't do anything if the solo role is in the rolelist already
         if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return;
-        foreach (RoleListItem roleListItem in RolelistOverrides.Panel.roleListItems)
+        Console.WriteLine($"RLO Adding override for {role} on reveal");
+        RolelistOverrides.OverrideRolelistIfNotExist(role);
+    }
+
+    internal static void HandleOnGameStart()
+    {
+        if (!ModSettings.GetBool("Auto Override Team")) return;
+        if (RolelistOverrides.Panel is null || RolelistOverrides.Panel.roleListItems.Count == 0) return;
+        for (int i = 0; i < RolelistOverrides.Panel.roleListItems.Count; i++)
         {
-            if (roleListItem.role == role && roleListItem.faction != FactionType.NONE && roleListItem.role2 == Role.NONE) return;
+            Role playerRole = Pepper.GetDiscussionPlayerRoleIfKnown(i);
+            FactionType playerFaction = Pepper.GetDiscussionPlayerFactionIfKnown(i);
+            if (RolelistOverrides.CheckRole(playerRole))
+            {
+                Console.WriteLine($"RLO Adding teammate override for player {i}: {playerRole}({playerFaction})");
+                RolelistOverrides.OverrideRolelistIfNotExist(playerRole, playerFaction);
+            }
         }
-        Console.WriteLine($"Adding override for {role} on reveal");
-        RolelistOverrides.OverrideRolelist(role);
     }
 }

@@ -96,21 +96,52 @@ public class RolelistOverrides
                 hooked = false;
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged -= Handler.HandleChatLogMessage;
             }
+            if (gameInfoObservation.Data.gamePhase == GamePhase.PLAY && gameInfoObservation.Data.playPhase == PlayPhase.FIRST_DISCUSSION)
+            {
+                Handler.HandleOnGameStart();
+            }
         }
+    }
+
+    public static int OverrideRolelistIfNotExist(Role role, FactionType faction = FactionType.NONE, int position = -1, bool markUnconfirmed = false)
+    {
+        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
+        if (originalRoleListItems.Count == 0) SaveOriginalList();
+
+        int index = -1;
+        foreach (RoleListItem roleListItem in Panel.roleListItems)
+        {
+            index++;
+            RoleDeckSlot roleDeckSlot;
+            if (roleListItem.faction == FactionType.NONE)
+            {
+                roleDeckSlot = originalRoleListItems[index];
+            }
+            else
+            {
+                roleDeckSlot = new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
+            }
+            if (roleDeckSlot.Role2 == Role.NONE) continue;
+            if (roleDeckSlot.Role1 == role) return -1;
+        }
+
+        if (position == -1) position = FindValidSlot(role, faction);
+        return OverrideRolelist(role, position, markUnconfirmed);
     }
 
     public static int OverrideRolelist(Role role, FactionType faction = FactionType.NONE, bool markUnconfirmed = false)
     {
-        if (Panel is null) return -1;
+        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
         int position = FindValidSlot(role, faction);
         return OverrideRolelist(role, position, markUnconfirmed);
     }
     public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
     {
         if (!CheckRole(role)) return -1;
-        if (Panel is null) return -1;
+        if (Panel is null || Panel.roleListItems.Count == 0) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         if (position == -1) return -1;
+        if (originalRoleListItems.Count == 0) SaveOriginalList();
         RoleListItem roleListItem = roleListItems[position];
         FactionType validFaction1 = FactionType.NONE;
         FactionType validFaction2 = FactionType.NONE;
@@ -195,7 +226,7 @@ public class RolelistOverrides
             // Get original slot if marked as unconfirmed
             if (roleListItem.faction == FactionType.NONE)
             {
-                Console.WriteLine($"RLO Using original slot for slot {index}");
+                //Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 count = 100; // High count so other slots get priority
             }
@@ -208,7 +239,7 @@ public class RolelistOverrides
             if (!CheckOutlierValidity(role, roleDeckSlot)) continue;
             if (roleDeckSlot.Role1 == role || (roleDeckSlot.Role2 == role && role != Role.NONE))
             {
-                Console.WriteLine($"RLO Role {role} match for slot {index}");
+                //Console.WriteLine($"RLO Role {role} match for slot {index}");
                 count++;
                 isValid = true;
             }
@@ -220,7 +251,7 @@ public class RolelistOverrides
             {
                 if (roleBucket1.roles.Contains(role))
                 {
-                    Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
+                    //Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
                     count += roleBucket1.roles.Count;
                     isValid = true;
                 }
@@ -229,7 +260,7 @@ public class RolelistOverrides
             {
                 if (roleBucket2.roles.Contains(role))
                 {
-                    Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
+                    //Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
                     count += roleBucket2.roles.Count;
                     isValid = true;
                 }
@@ -253,7 +284,7 @@ public class RolelistOverrides
                 if (addWrongFactionPenalty)
                 {
                     count += 200;
-                    Console.WriteLine($"RLO adding Faction Penalty");
+                    //Console.WriteLine($"RLO adding Faction Penalty");
                 }
             }
             if (isValid) validSlotsNCount.Add(new(index, count));
@@ -263,6 +294,7 @@ public class RolelistOverrides
             validSlotsNCount.Sort((x, y) => x.Item2 - y.Item2);
             return validSlotsNCount[0].Item1;
         }
+        Console.WriteLine($"RLO Unable to find valid slot for {role}");
         return -1;
     }
 
