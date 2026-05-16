@@ -1,22 +1,6 @@
 using System;
-using System.Collections.Generic;
-
-using SML;
-using TMPro;
-using Services;
 using BetterTOS2;
-using HarmonyLib;
-using Game.Interface;
-using Game.Simulation;
 using Server.Shared.State;
-using Server.Shared.Info;
-using UnityEngine.UI;
-
-using CommandLib.API;
-
-using RolelistOverrides.Commands;
-using RolelistOverrides.Handlers;
-using Game.Services;
 
 namespace RolelistOverrides.Names;
 

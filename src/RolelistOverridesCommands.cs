@@ -10,6 +10,7 @@ using CommandLib.Util;
 
 using RolelistOverrides.Names;
 using Game.Interface;
+using RolelistOverrides.Extensions;
 
 namespace RolelistOverrides.Commands;
 
@@ -72,7 +73,9 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
         string factionMention = faction != FactionType.NONE ? $",{(int)faction}" : "";
         string roleMention = $"[[#{(int)role}{factionMention}]]";
-        
+
+        if (RolelistOverrides.IsRoleBanned(role)) return new(false, $"The role {roleMention} is banned.");
+
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
         int slotNum = RolelistOverrides.OverrideRolelist(role, faction, markUnconfirmed: markUnconfirmed);
         if (slotNum == -1) return new(false, $"Failed to add {roleMention} override, there were no valid slots");
@@ -127,7 +130,7 @@ public class ShowOriginalListCommand(string name, string[] aliases = null, strin
 
         string rlMessage = "Original Rolelist:\n";
         int count = 1;
-        foreach (RoleDeckSlot roleDeckSlot in RolelistOverrides.originalRoleListItems)
+        foreach (PartialRoleDeckSlot roleDeckSlot in RolelistOverrides.originalRoleListItems)
         {
             string slotMessage = $"({count}) [[#{(int)roleDeckSlot.Role1},{(int)roleDeckSlot.Faction1}]]";
             if (roleDeckSlot.Role2 != Role.NONE)
@@ -226,6 +229,8 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
         string roleMention = $"[[#{(int)role}]]";
         string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
 
+        if (RolelistOverrides.IsRoleBanned(role)) return new(false, $"The role {roleMention} is banned.");
+
         if (RolelistOverrides.overriddenRoles.Count == 0) RolelistOverrides.SaveOriginalList();
 
         int result = RolelistOverrides.OverrideRolelist(role, listPosition, markUnconfirmed);
@@ -264,6 +269,7 @@ public class RemoveRoleCommand(string name, string[] aliases = null, string harm
         string roleMention = $"[[#{(int)role}{factionMention}]]";
 
         if (!RolelistOverrides.CheckRole(role)) return new(false, "Invalid role specified (Can't be a bucket)");
+        if (RolelistOverrides.IsRoleBanned(role)) return new(false, $"The role {roleMention} is banned.");
 
         foreach (Tuple<Role, int> overridenRole in Enumerable.Reverse(RolelistOverrides.overriddenRoles))
         {
@@ -282,7 +288,7 @@ public class RemoveRoleCommand(string name, string[] aliases = null, string harm
         }
 
         if (!success) return new(false, $"Unable to find an override to remove for {roleMention}");
-        FeedbackHelper.SendFeedbackMessage($"Removed override for {roleMention} at position {removedPosition}");
+        FeedbackHelper.SendFeedbackMessage($"Removed override for {roleMention} at position {removedPosition+1}");
 
         return new(true, "success");
     }
@@ -316,7 +322,8 @@ public class RemoveAtCommand(string name, string[] aliases = null, string harmon
         }
 
         bool success = RolelistOverrides.RemoveOverride(position);
-        if (!success) return new(false, $"Unable to find an override to remove at {position}");
+        if (!success) return new(false, $"Unable to find an override to remove at {position+1}");
+        FeedbackHelper.SendFeedbackMessage($"Removed override at position {position+1}");
 
         return new(true, "success");
     }

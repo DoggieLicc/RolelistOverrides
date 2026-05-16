@@ -15,7 +15,7 @@ using CommandLib.API;
 
 using RolelistOverrides.Commands;
 using RolelistOverrides.Handlers;
-using Mote.Core;
+using RolelistOverrides.Extensions;
 
 namespace RolelistOverrides;
 
@@ -23,7 +23,7 @@ namespace RolelistOverrides;
 public class RolelistOverrides
 {
     public static List<Tuple<Role, int>> overriddenRoles = [];
-    public static List<RoleDeckSlot> originalRoleListItems = [];
+    public static List<PartialRoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
 
     public static List<Role> vanillaOutliers =
@@ -128,14 +128,14 @@ public class RolelistOverrides
         foreach (RoleListItem roleListItem in Panel.roleListItems)
         {
             index++;
-            RoleDeckSlot roleDeckSlot;
+            PartialRoleDeckSlot roleDeckSlot;
             if (roleListItem.faction == FactionType.NONE)
             {
                 roleDeckSlot = originalRoleListItems[index];
             }
             else
             {
-                roleDeckSlot = new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
+                roleDeckSlot = new PartialRoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
             }
             if (roleDeckSlot.Role2 != Role.NONE) continue;
             if (roleDeckSlot.Role1 == role) return -1;
@@ -155,13 +155,22 @@ public class RolelistOverrides
     public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
     {
         if (!CheckRole(role)) return -1;
+        if (IsRoleBanned(role)) return -1;
         if (!CheckPanel()) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         if (position == -1) return -1;
         if (originalRoleListItems.Count == 0) SaveOriginalList();
+
         RoleListItem roleListItem = roleListItems[position];
         FactionType validFaction1 = FactionType.NONE;
         FactionType validFaction2 = FactionType.NONE;
+
+        Role newRole1 = Role.NONE;
+        Role newRole2 = Role.NONE;
+        FactionType newFaction1 = FactionType.NONE;
+        FactionType newFaction2 = FactionType.NONE;
+        
+        // Get flexed factions of role-buckets if they contain our role
         if (roleListItem.faction != FactionType.NONE)
         {
             SharedRoleData.TryGetRoleBucket(roleListItem.role, out RoleBucket roleBucket1);
@@ -177,27 +186,33 @@ public class RolelistOverrides
             {
                 if (roleBucket2.roles.Contains(role)) validFaction2 = roleListItem.faction2;
             }
+            if (roleListItem.role2 == role) validFaction2 = roleListItem.faction2;
         }
-        roleListItem.role = role;
-        roleListItem.role2 = Role.NONE;
-        roleListItem.faction2 = FactionType.NONE;
-        if (roleListItem.faction == FactionType.NONE)
+        
+        newRole1 = role;
+        newRole2 = Role.NONE;
+        newFaction2 = FactionType.NONE;
+        if (validFaction1 == FactionType.NONE)
         {
-            roleListItem.faction = SharedRoleData.GetRoleData(role).factionType;
+            newFaction1 = SharedRoleData.GetRoleData(role).factionType;
         }
-        if (validFaction2 != FactionType.NONE) roleListItem.faction = validFaction2;
-        if (validFaction1 != FactionType.NONE) roleListItem.faction = validFaction1;
+        if (validFaction2 != FactionType.NONE) newFaction1 = validFaction2;
+        if (validFaction1 != FactionType.NONE) newFaction1 = validFaction1;
         if (validFaction1 != FactionType.NONE && validFaction2 != FactionType.NONE && validFaction1 != validFaction2)
         {
-            roleListItem.role2 = role;
-            roleListItem.faction2 = validFaction2;
+            newRole2 = role;
+            newFaction2 = validFaction2;
         }
         if (markUnconfirmed)
         {
-            roleListItem.faction = FactionType.NONE;
-            roleListItem.role2 = Role.NONE;
-            roleListItem.faction2 = FactionType.NONE;
+            Console.WriteLine($"RLO Marking {role}({position}) as unconfirmed");
+            newFaction1 = FactionType.NONE;
+            newRole2 = Role.NONE;
+            newFaction2 = FactionType.NONE;
         }
+
+        Console.WriteLine($"RLO Marking {role}({position}) as {newRole1}({newFaction1})-{newRole2}({newFaction2})");
+        roleListItems[position].SetRole(new PartialRoleDeckSlot(newRole1, newRole2, newFaction1, newFaction2));
 
         Panel.UpdateRoleList();
 
@@ -217,7 +232,7 @@ public class RolelistOverrides
         if (originalRoleListItems.Count == 0) SaveOriginalList();
         if (roleListItems.Count <= position) return false;
 
-        RoleDeckSlot roleDeckSlot = originalRoleListItems[position];
+        PartialRoleDeckSlot roleDeckSlot = originalRoleListItems[position];
         roleListItems[position].SetRole(roleDeckSlot);
 
         TMP_Text roleLabelText = roleListItems[position].roleLabel.GetComponent<TMP_Text>();
@@ -246,6 +261,7 @@ public class RolelistOverrides
     {
         // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
         // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
+        if (IsRoleBanned(role)) return -1;
         List<RoleListItem> roleListItems = Panel.roleListItems;
         List<Tuple<int, int>> validSlotsNCount = [];
         int index = -1;
@@ -255,7 +271,7 @@ public class RolelistOverrides
             int count = 0;
             bool isValid = false;
 
-            RoleDeckSlot roleDeckSlot;
+            PartialRoleDeckSlot roleDeckSlot;
 
             if (originalRoleListItems.Count == 0) SaveOriginalList();
             // Get original slot if marked as unconfirmed
@@ -267,7 +283,7 @@ public class RolelistOverrides
             }
             else
             {
-                roleDeckSlot = new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
+                roleDeckSlot = new PartialRoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2);
             }
             if (roleDeckSlot.Role1 == roleDeckSlot.Role2) continue;
             if (roleDeckSlot.Role1 == role && roleDeckSlot.Role2 == Role.NONE) continue;
@@ -336,7 +352,7 @@ public class RolelistOverrides
         return -1;
     }
 
-    public static bool CheckOutlierValidity(Role role, RoleDeckSlot slot)
+    public static bool CheckOutlierValidity(Role role, PartialRoleDeckSlot slot)
     {
         if (slot.Role1 == role || slot.Role2 == role) return true;
         if (!CheckPanel()) return true;
@@ -361,12 +377,21 @@ public class RolelistOverrides
         return false;
     }
 
+    public static bool IsRoleBanned(Role role)
+    {
+        List<RoleDeckSlot> bannedRoleDeckSlots = Service.Game.Sim.simulation.roleDeckBuilder.Data.bannedRoleDeckSlots;
+        foreach (RoleDeckSlot bannedRole in bannedRoleDeckSlots)
+        {
+            if (bannedRole.Role1 == role) return true;
+        }
+        return false;
+    }
     public static void SaveOriginalList()
     {
         originalRoleListItems.Clear();
         foreach (RoleListItem roleListItem in Panel.roleListItems)
         {
-            originalRoleListItems.Add(new RoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2));
+            originalRoleListItems.Add(new PartialRoleDeckSlot(roleListItem.role, roleListItem.role2, roleListItem.faction, roleListItem.faction2));
         }
     }
     public static void LoadOriginalList()
@@ -374,7 +399,7 @@ public class RolelistOverrides
         int index = 0;
         foreach (RoleListItem roleListItem in Panel.roleListItems)
         {
-            RoleDeckSlot ogSlot = originalRoleListItems[index];
+            PartialRoleDeckSlot ogSlot = originalRoleListItems[index];
             roleListItem.SetRole(ogSlot);
             TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
             roleLabelText.fontStyle &= ~FontStyles.Italic;
