@@ -10,7 +10,6 @@ public class PartialRoleDeckSlot(Role role1, Role role2, FactionType faction1, F
     public Role Role2 = role2;
     public FactionType Faction1 = faction1;
     public FactionType Faction2 = faction2;
-
 }
 
 public static class RoleListItemExtensions

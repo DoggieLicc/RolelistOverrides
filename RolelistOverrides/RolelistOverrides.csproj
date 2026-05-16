@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net481</TargetFramework>
     <Nullable>disable</Nullable>
@@ -7,42 +6,44 @@
   </PropertyGroup>
 
   <ItemGroup>
-      <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-      <PackageReference Include="HarmonyX" Version="2.10.2" />
-      <Reference Include="Assembly-CSharp" Publicize="true">
-          <HintPath>lib\</HintPath>
-      </Reference>
-      <Reference Include="SalemModLoader, Version=0.7.3.0, Culture=neutral, ...">
-          <HintPath>lib\SalemModLoader.dll</HintPath>
-      </Reference>
-      <Reference Include="UnityEngine.CoreModule">
-          <HintPath>lib\</HintPath>
-      </Reference>
-      <Reference Include="UnityEngine.UI">
-          <HintPath>lib\</HintPath>
-      </Reference>
-      <Reference Include="BetterTOS2">
-          <HintPath>lib\</HintPath>
-      </Reference>  
-      <Reference Include="CommandLib">
-          <HintPath>lib\</HintPath>
-      </Reference>
-      <Reference Include="Unity.TextMeshPro">
-          <HintPath>lib\</HintPath>
-      </Reference>
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="HarmonyX" Version="2.10.2" />
+    <Reference Include="Assembly-CSharp" Publicize="true">
+      <HintPath>lib\</HintPath>
+    </Reference>
+    <Reference Include="SalemModLoader, Version=0.7.3.0, Culture=neutral, ...">
+      <HintPath>lib\SalemModLoader.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>lib\</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>lib\</HintPath>
+    </Reference>
+    <Reference Include="BetterTOS2">
+      <HintPath>lib\</HintPath>
+    </Reference>
+    <Reference Include="CommandLib">
+      <HintPath>lib\</HintPath>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>lib\</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
-      <EmbeddedResource Include="res\modinfo.json"/>
-      <EmbeddedResource Include="res\thumbnail.png" />
-      <EmbeddedResource Include="res\modpage.txt" />
+    <EmbeddedResource Include="res\modinfo.json" />
+    <EmbeddedResource Include="res\thumbnail.png" />
+    <EmbeddedResource Include="res\modpage.txt" />
   </ItemGroup>
 
   <Target Name="Copy" AfterTargets="Build" Condition="'$(SteamLibraryPath)' != ''">
-	  <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SteamLibraryPath)/steamapps/common/Town of Salem 2/SalemModLoader/Mods"></Copy>
+    <Copy
+      SourceFiles="$(TargetPath)"
+      DestinationFolder="$(SteamLibraryPath)/steamapps/common/Town of Salem 2/SalemModLoader/Mods"
+    ></Copy>
   </Target>
-
 </Project>
