@@ -1,0 +1,79 @@
+
+This mod lets you add role overrides to the current rolelist, so that you can keep track of what roles are in the game!
+
+Overriden roles are shown in <i>italics</i> for differentiation.
+Overriden roles marked as unconfirmed is shown as having no faction.
+
+The main way to add overrides is with commands (via CommandLib), use <b>/help</b> ingame to see available commands.
+There are also options to automatically add overrides on certain events (Such as on player death).
+
+<size=200%><b>Auto Override Settings:</b></size><indent=4%>
+By default, auto overrides are turned off. Enable them in the mod settings at your own discretion.
+<size=150%><b><noparse>Auto Override Team</noparse></b></size><indent=6%>
+Automatically add role overrides for you and your teammates when the game starts.
+<b>NOTE:</b> Overrides don't automatically update on Retrains, Soul Swaps, or Promotion.
+</indent>
+<size=150%><b><noparse>Auto Override Killed</noparse></b></size><indent=6%>
+Automatically add role overrides for killed players' roles.
+<b>NOTE:</b> Enchanters and Illusionists can trick this!
+</indent>
+<size=150%><b><noparse>Auto Override Killers</noparse></b></size><indent=6%>
+Automatically add role overrides for killed players' causes of death.
+</indent>
+<size=150%><b><noparse>Auto Override Day Abilities</noparse></b></size><indent=6%>
+Automatically add role overrides on Day ability uses (Such as a Mayor's reveal).
+</indent></indent>
+<size=200%><b>Commands:</b></size><indent=4%>
+<size=150%><b><noparse>/addrole <role> [faction] [?]</noparse></b></size><indent=6%>
+Alias: <b>/ar</b>
+Add an override to the rolelist with the specified role.
+
+<b>role</b>: The role to add the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>faction</b>: The faction to prioritize overriding.
+<b>?</b>: Use <b>?</b> in an argument to mark the override as <b>unconfirmed</b>
+<b><size=120%>Example:</size> /addrole Tracker Vampire</b> - Adds an override for Tracker, prioritizing Vampire-aligned slots first.
+<b><size=120%>Example:</size> /addrole VM ?</b> - Adds an override for Voodoo Master, marked as unconfirmed.
+</indent>
+<size=150%><b><noparse>/setrole <role> <position> [?]</noparse></b></size><indent=6%>
+Alias: <b>/sr</b>
+Sets an override to the rolelist with the specified role at a specified position.
+
+<b>role</b>: The role to set the override for. Can be a role mention, role name, or short role name (dep, arso, etc.).
+<b>position</b>: The position in the rolelist to set the override for. The first slot is #1.
+<b>?</b>: Use <b>?</b> in an argument to mark the override as <b>unconfirmed</b>
+<b><size=120%>Example:</size> /setrole Amne 3</b> - Sets an override for Amnesiac at the 3rd slot in the rolelist.
+</indent>
+<size=150%><b><noparse>/removerole <role> [faction]</noparse></b></size><indent=6%>
+Alias: <b>/rr</b>
+Removes an override from the rolelist by the specified role. Will remove the latest override added.
+
+<b>role</b>: The role to remove the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>faction</b>: If specified, will only remove an override which matches this faction.
+<b><size=120%>Example:</size> /removerole Baker Coven</b> - Removes the override for Coven-aligned Baker.
+<b><size=120%>Example:</size> /rr Mon</b> - Removes an override for Monarch.
+</indent>
+<size=150%><b><noparse>/removeat <position></noparse></b></size><indent=6%>
+Alias: <b>/ra</b>
+Removes an override from the rolelist from the specified position.
+
+<b>position</b>: The position in the rolelist to remove the override for. The first slot is #1.
+<b><size=120%>Example:</size> /removeat 2</b> - Removes the override at the 2nd slot of the rolelist.
+</indent>
+<size=150%><b><noparse>/undo</noparse></b></size><indent=6%>
+Removes the last override added.
+</indent>
+<size=150%><b><noparse>/clear</noparse></b></size><indent=6%>
+Removes all overrides to restore the original list.
+</indent>
+<size=150%><b><noparse>/showlist</noparse></b></size><indent=6%>
+Alias: <b>/sl</b>
+Shows the original rolelist in the chat without any overrides. Lines with an asterisk (*) have an override for them.
+</indent></indent>
+<size=200%><b>About Overrides:</b></size>
+<indent=4%>When adding a role override, theres a strategy the mod uses to select which slot to override:<indent=6%>
+- Slots with fewer possible roles are prioritized over slots with more possible roles (CT > RT).
+- If you have overrides marked as unconfirmed, they can be overriden if theres no other valid slots left.
+- If there is faction data associated with the role, the mod will prioritize overriding slots which match that faction first.
+</indent>
+</indent>
+

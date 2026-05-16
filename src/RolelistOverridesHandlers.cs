@@ -82,7 +82,7 @@ class Handler
             if (ModSettings.GetBool("Auto Override Killed")) HandleKillRecordKilled(data.killRecord);
             if (ModSettings.GetBool("Auto Override Killers")) HandleKillRecordKillers(data.killRecord);
         }
-        if (message.chatLogEntry is ChatLogGameMessageEntry && ModSettings.GetBool("Auto Override Reveals"))
+        if (message.chatLogEntry is ChatLogGameMessageEntry && ModSettings.GetBool("Auto Override Day Abilities"))
         {
             ChatLogGameMessageEntry data = message.chatLogEntry as ChatLogGameMessageEntry;
             Role revealedRole = Role.NONE;

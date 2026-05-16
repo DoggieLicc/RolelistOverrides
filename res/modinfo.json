@@ -1,13 +1,14 @@
 {
     "HarmonyId": "doggielicc.rolelistoverrides",
-    "DisplayName": "RolelistOverrides",
+    "DisplayName": "Rolelist Overrides",
     "Authors": [
       "DoggieLicc"
     ],
-    "Description": "Replace role-buckets in the rolelist with known roles.",
+    "Description": "Add overrides to the rolelist to easily keep track of which roles are in the game.",
     "Version": "1.0.0",
     "RequiredMods": [
-      "voidbehemoth.commandlib"
+      "voidbehemoth.commandlib",
+      "JAN.modpagelib"
     ],
     "Settings": {
       "CheckboxSettings": [
@@ -19,19 +20,19 @@
         },
         {
           "Name": "Auto Override Killed",
-          "Description": "Automatically add overrides for player's role on death.\n\nEnchanter and Illusionist can trick this!",
+          "Description": "Automatically add overrides for players' role on death.\n\nEnchanter and Illusionist can trick this!",
           "DefaultValue": false,
           "AvailableInGame": true
         },
         {
           "Name": "Auto Override Killers",
-          "Description": "(WIP) Automatically add overrides for killers",
+          "Description": "Automatically add overrides for players' killers on death.",
           "DefaultValue": false,
           "AvailableInGame": true
         },
         {
-          "Name": "Auto Override Reveals",
-          "Description": "Automatically add overrides for Day reveals",
+          "Name": "Auto Override Day Abilities",
+          "Description": "Automatically add overrides for Day abilities, such as a Mayor's reveal.",
           "DefaultValue": false,
           "AvailableInGame": true
         }

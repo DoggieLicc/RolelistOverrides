@@ -38,6 +38,7 @@
   <ItemGroup>
       <EmbeddedResource Include="res\modinfo.json"/>
       <EmbeddedResource Include="res\thumbnail.png" />
+      <EmbeddedResource Include="res\modpage.txt" />
   </ItemGroup>
 
   <Target Name="Copy" AfterTargets="Build" Condition="'$(SteamLibraryPath)' != ''">
