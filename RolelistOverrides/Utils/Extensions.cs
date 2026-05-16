@@ -1,7 +1,7 @@
 using Game.Interface;
 using Server.Shared.State;
 
-namespace RolelistOverrides.Extensions;
+namespace RolelistOverrides.Utils;
 
 // The original RoleDeckSlot "fixes" invalid slots, so we use our own
 public class PartialRoleDeckSlot(Role role1, Role role2, FactionType faction1, FactionType faction2)

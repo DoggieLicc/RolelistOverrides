@@ -7,7 +7,7 @@ using Server.Shared.State;
 using Server.Shared.Messages;
 using Server.Shared.State.Chat;
 
-namespace RolelistOverrides.Handlers;
+namespace RolelistOverrides;
 
 class Handler
 {

@@ -2,7 +2,7 @@ using System;
 using BetterTOS2;
 using Server.Shared.State;
 
-namespace RolelistOverrides.Names;
+namespace RolelistOverrides.Utils;
 
 public class NameUtils
 {
@@ -396,7 +396,7 @@ public class NameUtils
     public static Role NameToRole(string name)
     {
         name = name.Trim().ToUpper();
-        Role foundRole = Role.NONE;
+        Role foundRole;
         if (!BTOSInfo.IS_MODDED) foundRole = VanillaNameToRole(name);
         else foundRole = BtosNameToRole(name);
 
@@ -412,7 +412,7 @@ public class NameUtils
     public static FactionType NameToFaction(string name)
     {
         name = name.Trim().ToUpper();
-        FactionType foundFaction = FactionType.NONE;
+        FactionType foundFaction;
         if (!BTOSInfo.IS_MODDED) foundFaction = VanillaNameToFaction(name);
         else foundFaction = BtosNameToFaction(name);
 

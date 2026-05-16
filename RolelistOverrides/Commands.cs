@@ -8,11 +8,10 @@ using Server.Shared.State;
 using CommandLib.API;
 using CommandLib.Util;
 
-using RolelistOverrides.Names;
 using Game.Interface;
-using RolelistOverrides.Extensions;
+using RolelistOverrides.Utils;
 
-namespace RolelistOverrides.Commands;
+namespace RolelistOverrides;
 
 public class ArgumentParser{
     public static Tuple<Role, FactionType> GetFactionedRole(string[] args)
