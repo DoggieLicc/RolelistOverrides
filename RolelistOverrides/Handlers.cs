@@ -129,7 +129,7 @@ class Handler
                     break;
             }
             if (revealedRole != Role.NONE)
-                HandleRole(revealedRole);
+                HandleReveal(revealedRole);
         }
     }
 
@@ -169,8 +169,10 @@ class Handler
         }
     }
 
-    internal static void HandleRole(Role role)
+    internal static void HandleReveal(Role role)
     {
+        if (!ModSettings.GetBool("Auto Override Day Abilities"))
+            return;
         if (!RolelistOverrides.CheckPanel())
             return;
         Console.WriteLine($"RLO Adding override for {role} on reveal");

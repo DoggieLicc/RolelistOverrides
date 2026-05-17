@@ -93,7 +93,7 @@ public class RolelistOverrides
     }
 
     [HarmonyPatch(typeof(GameObservations))]
-    internal class Cleaner
+    internal class Hook
     {
         static bool hooked = false;
 
@@ -120,6 +120,13 @@ public class RolelistOverrides
             )
             {
                 Handler.HandleOnGameStart();
+            }
+            if (
+                gameInfoObservation.Data.gamePhase == GamePhase.PLAY
+                && gameInfoObservation.Data.playPhase == PlayPhase.PROSECUTION
+            )
+            {
+                Handler.HandleReveal(Role.PROSECUTOR);
             }
         }
     }
@@ -326,6 +333,7 @@ public class RolelistOverrides
         List<RoleListItem> roleListItems = Panel.roleListItems;
         List<Tuple<int, int>> validSlotsNCount = [];
         int index = -1;
+        Console.WriteLine($"RLO Finding valid slot for {role}({faction})");
         foreach (RoleListItem roleListItem in roleListItems)
         {
             index++;
@@ -337,7 +345,7 @@ public class RolelistOverrides
             if (originalRoleListItems.Count == 0)
                 SaveOriginalList();
             // Get original slot if marked as unconfirmed
-            if (roleListItem.faction == FactionType.NONE && CheckRole(role))
+            if (roleListItem.faction == FactionType.NONE && CheckRole(roleListItem.role))
             {
                 Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
@@ -471,7 +479,6 @@ public class RolelistOverrides
             return true;
         foreach (Role modifier in modifiers)
         {
-            Console.WriteLine($"RLO modifier {modifier} ({(int)modifier})");
             if (modifier == (Role)231)
                 return true;
         }
