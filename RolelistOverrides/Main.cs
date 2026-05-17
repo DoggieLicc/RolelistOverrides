@@ -39,14 +39,6 @@ public class RolelistOverrides
         RolePlus.CATALYST,
         RolePlus.CULTIST,
     ];
-    public static Dictionary<Role, Role> acolyteToHorsemen = new()
-    {
-        { Role.PLAGUEBEARER, Role.PESTILENCE },
-        { Role.BERSERKER, Role.WAR },
-        { Role.BAKER, Role.FAMINE },
-        { Role.SOULCOLLECTOR, Role.DEATH },
-        { RolePlus.WARLOCK, Role.DEATH }, //Warlock
-    };
 
     public static void Start()
     {
@@ -163,12 +155,7 @@ public class RolelistOverrides
             }
             if (roleDeckSlot.Role2 != Role.NONE)
                 continue;
-            if (roleDeckSlot.Role1 == role)
-                return -1;
-            if (
-                acolyteToHorsemen.ContainsKey(role)
-                && roleDeckSlot.Role1 == acolyteToHorsemen[role]
-            )
+            if (roleDeckSlot.Role1.EquivalentTo(role))
                 return -1;
         }
 
@@ -218,7 +205,7 @@ public class RolelistOverrides
             SharedRoleData.TryGetRoleBucket(roleListItem.role, out RoleBucket roleBucket1);
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket1.roles.Contains(role))
+                if (roleBucket1.roles.ContainsE(role))
                     validFaction1 = roleListItem.faction;
             }
         }
@@ -227,10 +214,10 @@ public class RolelistOverrides
             SharedRoleData.TryGetRoleBucket(roleListItem.role2, out RoleBucket roleBucket2);
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket2.roles.Contains(role))
+                if (roleBucket2.roles.ContainsE(role))
                     validFaction2 = roleListItem.faction2;
             }
-            if (roleListItem.role2 == role)
+            if (roleListItem.role2.EquivalentTo(role))
                 validFaction2 = roleListItem.faction2;
         }
 
@@ -349,7 +336,8 @@ public class RolelistOverrides
             {
                 Console.WriteLine($"RLO Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
-                count = 100; // High count so other slots get priority
+                if (!roleListItem.role.EquivalentTo(role))
+                    count = 100; // High count so other slots get priority
             }
             else
             {
@@ -360,13 +348,13 @@ public class RolelistOverrides
                     roleListItem.faction2
                 );
             }
-            if (roleDeckSlot.Role1 == roleDeckSlot.Role2)
+            if (roleDeckSlot.Role1.EquivalentTo(roleDeckSlot.Role2))
                 continue;
-            if (roleDeckSlot.Role1 == role && roleDeckSlot.Role2 == Role.NONE)
+            if (roleDeckSlot.Role1.EquivalentTo(role) && roleDeckSlot.Role2 == Role.NONE)
                 continue;
             if (!CheckOutlierValidity(role, roleDeckSlot))
                 continue;
-            if (roleDeckSlot.Role1 == role || (roleDeckSlot.Role2 == role && role != Role.NONE))
+            if (roleDeckSlot.Role1.EquivalentTo(role) || roleDeckSlot.Role2.EquivalentTo(role))
             {
                 //Console.WriteLine($"RLO Role {role} match for slot {index}");
                 count++;
@@ -378,7 +366,7 @@ public class RolelistOverrides
             SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role2, out roleBucket2);
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket1.roles.Contains(role))
+                if (roleBucket1.roles.ContainsE(role))
                 {
                     //Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
                     count += roleBucket1.roles.Count;
@@ -387,7 +375,7 @@ public class RolelistOverrides
             }
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket2.roles.Contains(role))
+                if (roleBucket2.roles.ContainsE(role))
                 {
                     //Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
                     count += roleBucket2.roles.Count;
@@ -414,20 +402,20 @@ public class RolelistOverrides
             {
                 bool addWrongFactionPenalty = true;
                 if (
-                    (roleDeckSlot.Role1 == role && roleDeckSlot.Faction1 == faction)
-                    || (roleDeckSlot.Role2 == role && roleDeckSlot.Faction2 == faction)
+                    (roleDeckSlot.Role1.EquivalentTo(role) && roleDeckSlot.Faction1 == faction)
+                    || (roleDeckSlot.Role2.EquivalentTo(role) && roleDeckSlot.Faction2 == faction)
                 )
                 {
                     addWrongFactionPenalty = false;
                 }
                 if (roleBucket1 != SharedRoleData.missingRoleBucket)
                 {
-                    if (roleBucket1.roles.Contains(role) && roleDeckSlot.Faction1 == faction)
+                    if (roleBucket1.roles.ContainsE(role) && roleDeckSlot.Faction1 == faction)
                         addWrongFactionPenalty = false;
                 }
                 if (roleBucket2 != SharedRoleData.missingRoleBucket)
                 {
-                    if (roleBucket2.roles.Contains(role) && roleDeckSlot.Faction2 == faction)
+                    if (roleBucket2.roles.ContainsE(role) && roleDeckSlot.Faction2 == faction)
                         addWrongFactionPenalty = false;
                 }
                 if (
@@ -456,7 +444,7 @@ public class RolelistOverrides
 
     public static bool CheckOutlierValidity(Role role, PartialRoleDeckSlot slot)
     {
-        if (slot.Role1 == role || slot.Role2 == role)
+        if (slot.Role1.EquivalentTo(role) || slot.Role2.EquivalentTo(role))
             return true;
         if (!CheckPanel())
             return true;
@@ -496,7 +484,7 @@ public class RolelistOverrides
             .bannedRoleDeckSlots;
         foreach (RoleDeckSlot bannedRole in bannedRoleDeckSlots)
         {
-            if (bannedRole.Role1 == role)
+            if (bannedRole.Role1.EquivalentTo(role))
                 return true;
         }
         return false;

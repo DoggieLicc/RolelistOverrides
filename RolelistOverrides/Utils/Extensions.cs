@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using BetterTOS2;
 using Game.Interface;
 using Server.Shared.State;
 
@@ -12,7 +14,7 @@ public class PartialRoleDeckSlot(Role role1, Role role2, FactionType faction1, F
     public FactionType Faction2 = faction2;
 }
 
-public static class RoleListItemExtensions
+public static class CustomExtensions
 {
     public static void SetRole(this RoleListItem roleListItem, PartialRoleDeckSlot roleDeckSlot)
     {
@@ -21,5 +23,28 @@ public static class RoleListItemExtensions
         roleListItem.faction = roleDeckSlot.Faction1;
         roleListItem.faction2 = roleDeckSlot.Faction2;
         roleListItem.RefreshLabel();
+    }
+
+    public static bool EquivalentTo(this Role x, Role y)
+    {
+        if (x == y)
+            return true;
+        return (x, y) switch
+        {
+            (Role.BAKER, Role.FAMINE) or (Role.FAMINE, Role.BAKER) => true,
+            (Role.PLAGUEBEARER, Role.PESTILENCE) or (Role.PESTILENCE, Role.PLAGUEBEARER) => true,
+            (Role.BERSERKER, Role.WAR) or (Role.WAR, Role.BERSERKER) => true,
+            (Role.SOULCOLLECTOR, Role.DEATH) or (Role.DEATH, Role.SOULCOLLECTOR) => true,
+            (RolePlus.WARLOCK, Role.DEATH) or (Role.DEATH, RolePlus.WARLOCK) => true,
+            _ => false,
+        };
+    }
+
+    public static bool ContainsE(this List<Role> roles, Role role)
+    {
+        foreach (Role r in roles)
+            if (role.EquivalentTo(r))
+                return true;
+        return false;
     }
 }

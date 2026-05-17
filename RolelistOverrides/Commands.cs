@@ -338,7 +338,7 @@ public class RemoveRoleCommand(string name, string[] aliases = null, string harm
             Tuple<Role, int> overridenRole in Enumerable.Reverse(RolelistOverrides.overriddenRoles)
         )
         {
-            if (overridenRole.Item1 != role)
+            if (!overridenRole.Item1.EquivalentTo(role))
                 continue;
             if (faction != FactionType.NONE)
             {
