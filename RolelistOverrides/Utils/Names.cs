@@ -162,6 +162,7 @@ public class NameUtils
             "CRUS" => Role.CRUSADER,
             "DEP" => Role.DEPUTY,
             "INVEST" => Role.INVESTIGATOR,
+            "JAIL" => Role.JAILOR,
             "LO" => Role.LOOKOUT,
             "MARSH" => Role.MARSHAL,
             "MON" => Role.MONARCH,
@@ -233,6 +234,7 @@ public class NameUtils
             "CRUS" => RolePlus.CRUSADER,
             "DEP" => RolePlus.DEPUTY,
             "INVEST" => RolePlus.INVESTIGATOR,
+            "JAIL" => RolePlus.JAILOR,
             "LO" => RolePlus.LOOKOUT,
             "MON" => RolePlus.MONARCH,
             "PROS" => RolePlus.PROSECUTOR,
@@ -402,7 +404,7 @@ public class NameUtils
 
     public static Role NameToRole(string name)
     {
-        name = name.Trim().ToUpper();
+        name = name.Trim().ToUpper().Replace("?", "");
         Role foundRole;
         if (!BTOSInfo.IS_MODDED)
             foundRole = VanillaNameToRole(name);

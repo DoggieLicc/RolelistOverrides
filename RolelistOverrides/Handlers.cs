@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BetterTOS2;
+using RolelistOverrides.Utils;
 using Server.Shared.Messages;
 using Server.Shared.State;
 using Server.Shared.State.Chat;
@@ -100,16 +101,16 @@ class Handler
                         revealedRole = Role.MARSHAL;
                     break;
                 case GameFeedbackMessage.FAMINE_HAS_EMERGED:
-                    revealedRole = Role.BAKER;
+                    revealedRole = Role.FAMINE;
                     break;
                 case GameFeedbackMessage.PESTILENCE_HAS_EMERGED:
                     revealedRole = Role.PESTILENCE;
                     break;
                 case GameFeedbackMessage.WAR_HAS_EMERGED:
-                    revealedRole = Role.BERSERKER;
+                    revealedRole = Role.WAR;
                     break;
                 case GameFeedbackMessage.DEATH_HAS_EMERGED:
-                    revealedRole = Role.SOULCOLLECTOR;
+                    revealedRole = Role.DEATH;
                     break;
                 case (GameFeedbackMessage)1019:
                     if (BTOSInfo.IS_MODDED)
@@ -125,7 +126,7 @@ class Handler
                     break;
                 case (GameFeedbackMessage)1097:
                     if (BTOSInfo.IS_MODDED)
-                        revealedRole = RolePlus.WARLOCK;
+                        revealedRole = RolePlus.DEATH;
                     break;
             }
             if (revealedRole != Role.NONE)
@@ -135,23 +136,12 @@ class Handler
 
     internal static void HandleKillRecordKilled(KillRecord killRecord)
     {
-        Role killedRole = killRecord.playerRole;
-        FactionType killedFaction = killRecord.playerFaction;
-        if (killRecord.hiddenPlayerRole != Role.NONE && killRecord.hiddenPlayerRole != Role.HIDDEN)
-        {
-            killedRole = killRecord.hiddenPlayerRole;
-        }
-        if (
-            killRecord.hiddenPlayerFaction != FactionType.NONE
-            && killRecord.hiddenPlayerFaction != FactionType.UNKNOWN
-        )
-        {
-            killedFaction = killRecord.hiddenPlayerFaction;
-        }
+        Role killedRole = killRecord.TrueRole();
+        FactionType killedFaction = killRecord.TrueFaction();
         if (killedRole == Role.STONED)
             killedRole = Role.MEDUSA;
         Console.WriteLine($"RLO Adding override for {killedRole} on death");
-        RolelistOverrides.OverrideRolelistIfNotExist(killedRole, killedFaction);
+        RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(killedRole, killedFaction);
     }
 
     internal static void HandleKillRecordKillers(KillRecord killRecord)

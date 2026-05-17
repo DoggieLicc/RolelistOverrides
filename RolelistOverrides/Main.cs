@@ -21,6 +21,8 @@ public class RolelistOverrides
     public static List<PartialRoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
 
+    private static HudGraveyardPanel _gyPanel = null;
+
     public static List<Role> vanillaOutliers =
     [
         Role.VAMPIRE,
@@ -67,6 +69,24 @@ public class RolelistOverrides
                 }
             }
             return _panel;
+        }
+    }
+
+    public static HudGraveyardPanel GYPanel
+    {
+        get
+        {
+            if (_gyPanel is null)
+            {
+                foreach (
+                    HudGraveyardPanel pan in UnityEngine.Object.FindObjectsOfType<HudGraveyardPanel>()
+                )
+                {
+                    if (pan.isSetup && _gyPanel is null)
+                        _gyPanel = pan;
+                }
+            }
+            return _gyPanel;
         }
     }
 
@@ -123,12 +143,73 @@ public class RolelistOverrides
         }
     }
 
-    public static int OverrideRolelistIfNotExist(
+    public static int OverrideRolelistIfRoleCountLessThanDeadCount(
         Role role,
-        FactionType faction = FactionType.NONE,
-        int position = -1,
-        bool markUnconfirmed = false
+        FactionType faction = FactionType.NONE
     )
+    {
+        if (!CheckPanel())
+            return -1;
+        if (originalRoleListItems.Count == 0)
+            SaveOriginalList();
+        int knownRoleCount = 0;
+        int index = -1;
+        foreach (RoleListItem roleListItem in Panel.roleListItems)
+        {
+            index++;
+            PartialRoleDeckSlot roleDeckSlot;
+            if (roleListItem.faction == FactionType.NONE)
+            {
+                roleDeckSlot = originalRoleListItems[index];
+            }
+            else
+            {
+                roleDeckSlot = new PartialRoleDeckSlot(
+                    roleListItem.role,
+                    roleListItem.role2,
+                    roleListItem.faction,
+                    roleListItem.faction2
+                );
+            }
+            if (roleDeckSlot.Role2 != Role.NONE)
+                continue;
+            if (roleDeckSlot.Role1.EquivalentTo(role))
+                knownRoleCount++;
+        }
+        if (knownRoleCount == 0)
+            return OverrideRolelist(role, faction, false);
+
+        if (GYPanel is null)
+        {
+            Console.WriteLine("RLO Unable to get graveyard panel");
+            return -1;
+        }
+        int deadKnownCount = 0;
+        bool amIIncluded = false;
+        PlayerIdentityData myIdentity = Pepper.GetMyCurrentIdentity();
+        foreach (GraveyardItem gyItem in GYPanel.graveyardItems)
+        {
+            KillRecord killRecord = gyItem._mKillRecord;
+            if (killRecord.TrueRole().EquivalentTo(role))
+                deadKnownCount++;
+            if (killRecord.playerId == myIdentity.position)
+                amIIncluded = true;
+        }
+
+        if (!amIIncluded && myIdentity.role == role)
+            deadKnownCount++;
+
+        if (knownRoleCount < deadKnownCount)
+        {
+            Console.WriteLine(
+                $"RLO Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
+            );
+            return OverrideRolelist(role, faction, false);
+        }
+        return -1;
+    }
+
+    public static int OverrideRolelistIfNotExist(Role role, FactionType faction = FactionType.NONE)
     {
         if (!CheckPanel())
             return -1;
@@ -159,9 +240,7 @@ public class RolelistOverrides
                 return -1;
         }
 
-        if (position == -1)
-            position = FindValidSlot(role, faction);
-        return OverrideRolelist(role, position, markUnconfirmed);
+        return OverrideRolelist(role, faction, false);
     }
 
     public static int OverrideRolelist(
@@ -250,7 +329,7 @@ public class RolelistOverrides
         }
 
         Console.WriteLine(
-            $"RLO Marking {role}({position}) as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
+            $"RLO Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2}[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
         );
         roleListItems[position]
             .SetRole(new PartialRoleDeckSlot(newRole1, newRole2, newFaction1, newFaction2));

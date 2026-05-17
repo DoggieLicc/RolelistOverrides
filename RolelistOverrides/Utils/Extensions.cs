@@ -47,4 +47,25 @@ public static class CustomExtensions
                 return true;
         return false;
     }
+
+    public static Role TrueRole(this KillRecord killRecord)
+    {
+        if (killRecord.hiddenPlayerRole != Role.NONE && killRecord.hiddenPlayerRole != Role.HIDDEN)
+        {
+            return killRecord.hiddenPlayerRole;
+        }
+        return killRecord.playerRole;
+    }
+
+    public static FactionType TrueFaction(this KillRecord killRecord)
+    {
+        if (
+            killRecord.hiddenPlayerFaction != FactionType.NONE
+            && killRecord.hiddenPlayerFaction != FactionType.UNKNOWN
+        )
+        {
+            return killRecord.hiddenPlayerFaction;
+        }
+        return killRecord.playerFaction;
+    }
 }
