@@ -119,6 +119,7 @@ public class RolelistOverrides
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged +=
                     Handler.HandleChatLogMessage;
                 Reset();
+                Handler.Reset();
             }
             if (gameInfoObservation.Data.gamePhase != GamePhase.PLAY && hooked)
             {
@@ -143,15 +144,8 @@ public class RolelistOverrides
         }
     }
 
-    public static int OverrideRolelistIfRoleCountLessThanDeadCount(
-        Role role,
-        FactionType faction = FactionType.NONE
-    )
+    public static int CountRolelistRoles(Role role)
     {
-        if (!CheckPanel())
-            return -1;
-        if (originalRoleListItems.Count == 0)
-            SaveOriginalList();
         int knownRoleCount = 0;
         int index = -1;
         foreach (RoleListItem roleListItem in Panel.roleListItems)
@@ -176,13 +170,15 @@ public class RolelistOverrides
             if (roleDeckSlot.Role1.EquivalentTo(role))
                 knownRoleCount++;
         }
-        if (knownRoleCount == 0)
-            return OverrideRolelist(role, faction, false);
+        return knownRoleCount;
+    }
 
+    public static int CountGraveyardRoles(Role role)
+    {
         if (GYPanel is null)
         {
             Console.WriteLine("RLO Unable to get graveyard panel");
-            return -1;
+            return 0;
         }
         int deadKnownCount = 0;
         bool amIIncluded = false;
@@ -199,6 +195,24 @@ public class RolelistOverrides
         if (!amIIncluded && myIdentity.role == role)
             deadKnownCount++;
 
+        return deadKnownCount;
+    }
+
+    public static int OverrideRolelistIfRoleCountLessThanDeadCount(
+        Role role,
+        FactionType faction = FactionType.NONE
+    )
+    {
+        if (!CheckPanel())
+            return -1;
+        if (originalRoleListItems.Count == 0)
+            SaveOriginalList();
+
+        int knownRoleCount = CountRolelistRoles(role);
+        if (knownRoleCount == 0)
+            return OverrideRolelist(role, faction, false);
+
+        int deadKnownCount = CountGraveyardRoles(role);
         if (knownRoleCount < deadKnownCount)
         {
             Console.WriteLine(
@@ -216,29 +230,10 @@ public class RolelistOverrides
         if (originalRoleListItems.Count == 0)
             SaveOriginalList();
 
-        int index = -1;
-        foreach (RoleListItem roleListItem in Panel.roleListItems)
-        {
-            index++;
-            PartialRoleDeckSlot roleDeckSlot;
-            if (roleListItem.faction == FactionType.NONE)
-            {
-                roleDeckSlot = originalRoleListItems[index];
-            }
-            else
-            {
-                roleDeckSlot = new PartialRoleDeckSlot(
-                    roleListItem.role,
-                    roleListItem.role2,
-                    roleListItem.faction,
-                    roleListItem.faction2
-                );
-            }
-            if (roleDeckSlot.Role2 != Role.NONE)
-                continue;
-            if (roleDeckSlot.Role1.EquivalentTo(role))
-                return -1;
-        }
+        int knownRoleCount = CountRolelistRoles(role);
+
+        if (knownRoleCount > 0)
+            return -1;
 
         return OverrideRolelist(role, faction, false);
     }
@@ -358,6 +353,7 @@ public class RolelistOverrides
 
         PartialRoleDeckSlot roleDeckSlot = originalRoleListItems[position];
         roleListItems[position].SetRole(roleDeckSlot);
+        roleListItems[position].SetCrossout(false);
 
         TMP_Text roleLabelText = roleListItems[position].roleLabel.GetComponent<TMP_Text>();
         roleLabelText.fontStyle &= ~FontStyles.Italic;
@@ -390,7 +386,7 @@ public class RolelistOverrides
         return faction < FactionTypePlus.FACTION_COUNT;
     }
 
-    public static int FindValidSlot(Role role, FactionType faction)
+    public static int FindValidSlot(Role role, FactionType faction, bool noIgnoreSoloRoles = false)
     {
         // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
         // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
@@ -427,15 +423,17 @@ public class RolelistOverrides
                     roleListItem.faction2
                 );
             }
-            if (roleDeckSlot.Role1.EquivalentTo(roleDeckSlot.Role2))
+            if (roleDeckSlot.Role1.EquivalentTo(roleDeckSlot.Role2) && !noIgnoreSoloRoles)
                 continue;
             if (roleDeckSlot.Role1.EquivalentTo(role) && roleDeckSlot.Role2 == Role.NONE)
-                continue;
+            {
+                if (!noIgnoreSoloRoles || roleListItem.isCrossedOut)
+                    continue;
+            }
             if (!CheckOutlierValidity(role, roleDeckSlot))
                 continue;
             if (roleDeckSlot.Role1.EquivalentTo(role) || roleDeckSlot.Role2.EquivalentTo(role))
             {
-                //Console.WriteLine($"RLO Role {role} match for slot {index}");
                 count++;
                 isValid = true;
             }
@@ -506,7 +504,6 @@ public class RolelistOverrides
                 if (addWrongFactionPenalty)
                 {
                     count += 200;
-                    //Console.WriteLine($"RLO adding Faction Penalty");
                 }
             }
             if (isValid)
@@ -592,6 +589,7 @@ public class RolelistOverrides
         {
             PartialRoleDeckSlot ogSlot = originalRoleListItems[index];
             roleListItem.SetRole(ogSlot);
+            roleListItem.SetCrossout(false);
             TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
             roleLabelText.fontStyle &= ~FontStyles.Italic;
 

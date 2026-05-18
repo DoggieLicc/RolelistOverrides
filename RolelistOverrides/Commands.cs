@@ -56,6 +56,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
     {
         GamePhase gamePhase = Pepper.GetGamePhase();
         bool markUnconfirmed = false;
+        bool doCrossout = false;
 
         if (gamePhase != GamePhase.PLAY)
             return new(false, "This command is only usable during gameplay");
@@ -70,6 +71,8 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         {
             if (arg.Contains("?"))
                 markUnconfirmed = true;
+            if (arg.Contains("~"))
+                doCrossout = true;
         }
 
         Tuple<Role, FactionType> factionedRole = ArgumentParser.GetFactionedRole(args);
@@ -95,9 +98,15 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
         if (slotNum == -1)
             return new(false, $"Failed to add {roleMention} override, there were no valid slots");
 
+        if (doCrossout)
+            RolelistOverrides.Panel.roleListItems[slotNum].SetCrossout(true);
+
         string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
+        string doCrossoutstr = doCrossout ? ", and crossed-out" : "";
         FeedbackHelper.SendFeedbackMessage(
-            $"Added {roleMention} override to rolelist at position {slotNum + 1}" + markUnconfstr
+            $"Added {roleMention} override to rolelist at position {slotNum + 1}"
+                + markUnconfstr
+                + doCrossoutstr
         );
 
         return new(true, "success");
@@ -105,7 +114,7 @@ public class AddRoleCommand(string name, string[] aliases = null, string harmony
 
     public string GetHelpMessage()
     {
-        return "<b>/addrole <Role> [Faction] [?] or /ar - Add a role override to the current rolelist";
+        return "<b>/addrole <Role> [Faction] [? / ~] or /ar - Add a role override to the current rolelist";
     }
 }
 
@@ -212,6 +221,8 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null, strin
             .Panel.roleListItems[lastOverride.Item2]
             .roleLabel.GetComponent<TMP_Text>();
         roleLabelText.fontStyle &= ~FontStyles.Italic;
+
+        RolelistOverrides.Panel.roleListItems[lastOverride.Item2].SetCrossout(false);
         RolelistOverrides.Panel.UpdateRoleList();
 
         FeedbackHelper.SendFeedbackMessage(
@@ -237,6 +248,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
         GamePhase gamePhase = Pepper.GetGamePhase();
         int listPosition;
         bool markUnconfirmed = false;
+        bool doCrossout = false;
 
         if (gamePhase != GamePhase.PLAY)
             return new(false, "This command is only usable during gameplay");
@@ -262,6 +274,8 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
         {
             if (arg.Contains("?"))
                 markUnconfirmed = true;
+            if (arg.Contains("~"))
+                doCrossout = true;
         }
 
         if (listPosition < 0 || listPosition >= RolelistOverrides.Panel.roleListItems.Count)
@@ -278,6 +292,10 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
         string roleMention = $"[[#{(int)role}]]";
         string markUnconfstr = markUnconfirmed ? ", marked as unconfirmed" : "";
+        string doCrossoutstr = doCrossout ? ", and crossed-out" : "";
+
+        if (doCrossout)
+            RolelistOverrides.Panel.roleListItems[listPosition].SetCrossout(true);
 
         if (RolelistOverrides.IsRoleBanned(role))
             return new(false, $"The role {roleMention} is banned.");
@@ -291,7 +309,9 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
             return new(false, $"Unable to add {roleMention} to list at {listPosition + 1}");
 
         FeedbackHelper.SendFeedbackMessage(
-            $"Set {roleMention} override to rolelist at position {listPosition + 1}" + markUnconfstr
+            $"Set {roleMention} override to rolelist at position {listPosition + 1}"
+                + markUnconfstr
+                + doCrossoutstr
         );
 
         return new(true, "success");
@@ -299,7 +319,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null, stri
 
     public string GetHelpMessage()
     {
-        return "<b>/setrole <Role> <Position> [?] or /ar - Add a role override to the current rolelist";
+        return "<b>/setrole <Role> <Position> [? / ~] or /ar - Add a role override to the current rolelist";
     }
 }
 

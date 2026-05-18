@@ -1,52 +1,59 @@
 {
-    "HarmonyId": "doggielicc.rolelistoverrides",
-    "DisplayName": "Rolelist Overrides",
-    "Authors": [
-      "DoggieLicc"
+  "HarmonyId": "doggielicc.rolelistoverrides",
+  "DisplayName": "Rolelist Overrides",
+  "Authors": [
+    "DoggieLicc"
+  ],
+  "Description": "Add overrides to the rolelist to easily keep track of which roles are in the game.",
+  "Version": "1.0.0",
+  "RequiredMods": [
+    "voidbehemoth.commandlib",
+    "JAN.modpagelib"
+  ],
+  "Settings": {
+    "CheckboxSettings": [
+      {
+        "Name": "Auto Override Team & Self",
+        "Description": "Automatically add overrides for you and your teammate's roles.\n\nDoesn't auto update on Soul Swaps or Retrains!",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Auto Crossout Team & Self",
+        "Description": "Automatically put a crossouts for you and your teammate's roles.",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Auto Override Killed",
+        "Description": "Automatically add overrides for players' role on death.\n\nEnchanter and Illusionist can trick this!",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Auto Crossout Killed",
+        "Description": "Automatically put a crossout for players' role on death.\n\nEnchanter and Illusionist can trick this!",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Auto Override Killers",
+        "Description": "Automatically add overrides for players' killers on death.",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "Auto Override Day Abilities",
+        "Description": "Automatically add overrides for Day abilities, such as a Mayor's reveal.",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      }
     ],
-    "Description": "Add overrides to the rolelist to easily keep track of which roles are in the game.",
-    "Version": "1.0.0",
-    "RequiredMods": [
-      "voidbehemoth.commandlib",
-      "JAN.modpagelib"
-    ],
-    "Settings": {
-      "CheckboxSettings": [
-        {
-          "Name": "Auto Override Team",
-          "Description": "Automatically add overrides for you and your teammate's roles.\n\nDoesn't auto update on Soul Swaps or Retrains!",
-          "DefaultValue": false,
-          "AvailableInGame": true
-        },
-        {
-          "Name": "Auto Override Killed",
-          "Description": "Automatically add overrides for players' role on death.\n\nEnchanter and Illusionist can trick this!",
-          "DefaultValue": false,
-          "AvailableInGame": true
-        },
-        {
-          "Name": "Auto Override Killers",
-          "Description": "Automatically add overrides for players' killers on death.",
-          "DefaultValue": false,
-          "AvailableInGame": true
-        },
-        {
-          "Name": "Auto Override Day Abilities",
-          "Description": "Automatically add overrides for Day abilities, such as a Mayor's reveal.",
-          "DefaultValue": false,
-          "AvailableInGame": true
-        }
-      ],
-      "TextInputSettings": [
-      ],
-      "IntegerInputSettings": [
-      ],
-      "SliderSettings": [
-      ],
-      "DropdownSettings": [
-      ],
-      "ColorPickerSettings": [
-      ]
-    },
-    "Discord": "https://discord.gg/d7dgReCnRR"
+    "TextInputSettings": [],
+    "IntegerInputSettings": [],
+    "SliderSettings": [],
+    "DropdownSettings": [],
+    "ColorPickerSettings": []
+  },
+  "Discord": "https://discord.gg/d7dgReCnRR"
 }

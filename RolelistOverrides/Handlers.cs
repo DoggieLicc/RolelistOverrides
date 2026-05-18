@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BetterTOS2;
+using Game.Interface;
 using RolelistOverrides.Utils;
 using Server.Shared.Messages;
 using Server.Shared.State;
@@ -14,6 +15,7 @@ class Handler
     public static Dictionary<KilledByReason, Role> vanillaKillReasonToRole = new()
     {
         { KilledByReason.VIGILANTE_SHOT, Role.VIGILANTE },
+        { KilledByReason.EXECUTED, Role.JAILOR },
         { KilledByReason.ARSONIST_IGNITED, Role.ARSONIST },
         { KilledByReason.SERIALKILLER_ATTACKED, Role.SERIALKILLER },
         { KilledByReason.JESTER_GUILT, Role.JESTER },
@@ -44,6 +46,7 @@ class Handler
     public static Dictionary<KilledByReason, Role> moddedKillReasonToRole = new()
     {
         { KilledByReason.VIGILANTE_SHOT, RolePlus.VIGILANTE },
+        { KilledByReason.EXECUTED, RolePlus.JAILOR },
         { KilledByReason.ARSONIST_IGNITED, RolePlus.ARSONIST },
         { KilledByReason.SERIALKILLER_ATTACKED, RolePlus.SERIAL_KILLER },
         { KilledByReason.JESTER_GUILT, RolePlus.JESTER },
@@ -74,12 +77,24 @@ class Handler
         { (KilledByReason)72, RolePlus.INQUISITOR },
     };
 
+    public static List<int> handledPlayers = [];
+
+    public static void Reset()
+    {
+        handledPlayers.Clear();
+    }
+
     internal static void HandleChatLogMessage(ChatLogMessage message)
     {
+        if (!RolelistOverrides.CheckPanel())
+            return;
         if (message.chatLogEntry is ChatLogWhoDiedEntry)
         {
             ChatLogWhoDiedEntry data = message.chatLogEntry as ChatLogWhoDiedEntry;
-            if (ModSettings.GetBool("Auto Override Killed"))
+            if (
+                ModSettings.GetBool("Auto Override Killed")
+                || ModSettings.GetBool("Auto Crossout Killed")
+            )
                 HandleKillRecordKilled(data.killRecord);
             if (ModSettings.GetBool("Auto Override Killers"))
                 HandleKillRecordKillers(data.killRecord);
@@ -136,12 +151,44 @@ class Handler
 
     internal static void HandleKillRecordKilled(KillRecord killRecord)
     {
+        if (handledPlayers.Contains(killRecord.playerId))
+            return;
+        handledPlayers.Add(killRecord.playerId);
         Role killedRole = killRecord.TrueRole();
         FactionType killedFaction = killRecord.TrueFaction();
+        bool ogStoned = false;
+        Console.WriteLine($"RLO Handling Kill record {killedRole}({killedFaction})");
         if (killedRole == Role.STONED)
+        {
             killedRole = Role.MEDUSA;
+            ogStoned = true;
+        }
+        if (!RolelistOverrides.CheckRole(killedRole) || RolelistOverrides.IsRoleBanned(killedRole))
+            return;
+
         Console.WriteLine($"RLO Adding override for {killedRole} on death");
-        RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(killedRole, killedFaction);
+        if (ModSettings.GetBool("Auto Override Killed"))
+            RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
+                killedRole,
+                killedFaction
+            );
+
+        if (ogStoned || !ModSettings.GetBool("Auto Crossout Killed"))
+            return;
+
+        Console.WriteLine($"RLO Adding crossout for {killedRole} on death");
+        int position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
+        if (position == -1)
+        {
+            Console.WriteLine(
+                $"RLO unable to find slot to crossout for {killedRole}({killedFaction})"
+            );
+            return;
+        }
+
+        Console.WriteLine($"RLO Adding crossout for {killedRole} at position {position}");
+        RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
+        roleListItem.SetCrossout(true);
     }
 
     internal static void HandleKillRecordKillers(KillRecord killRecord)
@@ -171,7 +218,10 @@ class Handler
 
     internal static void HandleOnGameStart()
     {
-        if (!ModSettings.GetBool("Auto Override Team"))
+        if (
+            !ModSettings.GetBool("Auto Override Team & Self")
+            && !ModSettings.GetBool("Auto Crossout Team & Self")
+        )
             return;
         if (!RolelistOverrides.CheckPanel())
             return;
@@ -179,12 +229,39 @@ class Handler
         {
             Role playerRole = Pepper.GetDiscussionPlayerRoleIfKnown(i);
             FactionType playerFaction = Pepper.GetDiscussionPlayerFactionIfKnown(i);
-            if (RolelistOverrides.CheckRole(playerRole))
+
+            if (!RolelistOverrides.CheckRole(playerRole))
+                continue;
+
+            if (ModSettings.GetBool("Auto Override Team & Self"))
             {
                 Console.WriteLine(
                     $"RLO Adding teammate override for player {i}: {playerRole}({playerFaction})"
                 );
                 RolelistOverrides.OverrideRolelistIfNotExist(playerRole, playerFaction);
+            }
+
+            if (ModSettings.GetBool("Auto Crossout Team & Self"))
+            {
+                if (handledPlayers.Contains(i))
+                    return;
+                handledPlayers.Add(i);
+
+                Console.WriteLine($"RLO Adding teammate crossout for {playerRole}");
+                int position = RolelistOverrides.FindValidSlot(playerRole, playerFaction, true);
+                if (position == -1)
+                {
+                    Console.WriteLine(
+                        $"RLO unable to find teammate slot {playerRole}({playerFaction})"
+                    );
+                    return;
+                }
+
+                Console.WriteLine(
+                    $"RLO Adding teammate crossout for {playerRole} at position {position}"
+                );
+                RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
+                roleListItem.SetCrossout(true);
             }
         }
     }

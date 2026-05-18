@@ -25,6 +25,12 @@ public static class CustomExtensions
         roleListItem.RefreshLabel();
     }
 
+    public static void SetCrossout(this RoleListItem roleListItem, bool doCrossout)
+    {
+        roleListItem.isCrossedOut = doCrossout;
+        roleListItem.ValidateCrossOut();
+    }
+
     public static bool EquivalentTo(this Role x, Role y)
     {
         if (x == y)
