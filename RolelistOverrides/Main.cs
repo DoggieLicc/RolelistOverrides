@@ -10,7 +10,6 @@ using Server.Shared.Info;
 using Server.Shared.State;
 using Services;
 using SML;
-using TMPro;
 
 namespace RolelistOverrides;
 
@@ -43,25 +42,25 @@ public class RolelistOverrides
     {
         Console.WriteLine("RolelistOverrides works!");
         CommandRegistry.AddCommand(new AddRoleCommand("addrole", ["ar"]));
-        CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
-        CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
-        CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
         CommandRegistry.AddCommand(new SetRoleAtPositionCommand("setrole", ["sr"]));
         CommandRegistry.AddCommand(new RemoveRoleCommand("removerole", ["rr"]));
         CommandRegistry.AddCommand(new RemoveAtCommand("removeat", ["ra"]));
+        CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
+        CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
+        CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
     }
 
     public static HudRoleListPanel Panel
     {
         get
         {
-            if (_panel is null)
+            if (_panel == null)
             {
                 foreach (
                     HudRoleListPanel pan in UnityEngine.Object.FindObjectsOfType<HudRoleListPanel>()
                 )
                 {
-                    if (pan.roleListItems.Count > 0 && _panel is null)
+                    if (pan.roleListItems.Count > 0 && _panel == null)
                         _panel = pan;
                 }
             }
@@ -71,9 +70,7 @@ public class RolelistOverrides
 
     public static bool CheckPanel()
     {
-        if (Panel is null || Panel.roleListItems.Count == 0)
-            return false;
-        return true;
+        return Panel != null && Panel.roleListItems.Count != 0;
     }
 
     public static void Reset()
@@ -311,8 +308,7 @@ public class RolelistOverrides
 
         Panel.UpdateRoleList();
 
-        TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
-        roleLabelText.fontStyle |= FontStyles.Italic;
+        roleListItem.SetItalics(true);
 
         overriddenRoles.RemoveAll(o => o.Item2 == position);
         overriddenRoles.Add(new(role, position));
@@ -334,9 +330,7 @@ public class RolelistOverrides
         PartialRoleDeckSlot roleDeckSlot = originalRoleListItems[position];
         roleListItems[position].SetRole(roleDeckSlot);
         roleListItems[position].SetCrossout(false);
-
-        TMP_Text roleLabelText = roleListItems[position].roleLabel.GetComponent<TMP_Text>();
-        roleLabelText.fontStyle &= ~FontStyles.Italic;
+        roleListItems[position].SetItalics(false);
 
         overriddenRoles.RemoveAll(o => o.Item2 == position);
 
@@ -569,11 +563,13 @@ public class RolelistOverrides
         {
             PartialRoleDeckSlot ogSlot = originalRoleListItems[index];
             roleListItem.SetRole(ogSlot);
-            roleListItem.SetCrossout(false);
-            TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
-            roleLabelText.fontStyle &= ~FontStyles.Italic;
+            roleListItem.SetItalics(false);
+            if (Handler.autoCrossedSlots.Contains(index))
+                roleListItem.SetCrossout(false);
 
             index++;
         }
+        overriddenRoles.Clear();
+        Panel.UpdateRoleList();
     }
 }

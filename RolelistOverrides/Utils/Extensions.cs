@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BetterTOS2;
 using Game.Interface;
 using Server.Shared.State;
+using TMPro;
 
 namespace RolelistOverrides.Utils;
 
@@ -29,6 +30,15 @@ public static class CustomExtensions
     {
         roleListItem.isCrossedOut = doCrossout;
         roleListItem.ValidateCrossOut();
+    }
+
+    public static void SetItalics(this RoleListItem roleListItem, bool doItalics)
+    {
+        TMP_Text roleLabelText = roleListItem.roleLabel.GetComponent<TMP_Text>();
+        if (doItalics)
+            roleLabelText.fontStyle |= FontStyles.Italic;
+        else
+            roleLabelText.fontStyle &= ~FontStyles.Italic;
     }
 
     public static bool EquivalentTo(this Role x, Role y)
@@ -73,5 +83,11 @@ public static class CustomExtensions
             return killRecord.hiddenPlayerFaction;
         }
         return killRecord.playerFaction;
+    }
+
+    public static string ToChatMention(this Role role, FactionType faction = FactionType.NONE)
+    {
+        string factionString = faction != FactionType.NONE ? $",{(int)faction}" : "";
+        return $"[[#{(int)role}{factionString}]]";
     }
 }

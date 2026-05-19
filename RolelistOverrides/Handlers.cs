@@ -96,7 +96,8 @@ class Handler
             && !ModSettings.GetBool("Auto Crossout Killed")
         )
             return;
-
+        if (!RolelistOverrides.CheckPanel())
+            return;
         Console.WriteLine("RLO handling kill records");
         foreach (KillRecord killRecord in killRecords)
         {
@@ -209,6 +210,13 @@ class Handler
         Console.WriteLine($"RLO Adding crossout for {killedRole} at position {position}");
         RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
 
+        if (roleListItem.isCrossedOut)
+        {
+            Console.WriteLine(
+                $"RLO crossout already set for {killedRole} at position {position}, skipping"
+            );
+            return;
+        }
         roleListItem.SetCrossout(true);
         autoCrossedSlots.Add(position);
     }
