@@ -41,6 +41,7 @@ class Handler
         { KilledByReason.EXECUTIONER_DOOM, Role.EXECUTIONER },
         { KilledByReason.SCURVY, Role.PIRATE },
         { KilledByReason.BOREDOM, Role.JESTER },
+        { KilledByReason.VAMPIRE_ATTACKED, Role.VAMPIRE },
     };
 
     public static Dictionary<KilledByReason, Role> moddedKillReasonToRole = new()
@@ -72,6 +73,7 @@ class Handler
         { KilledByReason.EXECUTIONER_DOOM, RolePlus.EXECUTIONER },
         { KilledByReason.SCURVY, RolePlus.PIRATE },
         { KilledByReason.BOREDOM, RolePlus.JESTER },
+        { KilledByReason.VAMPIRE_ATTACKED, RolePlus.VAMPIRE },
         { (KilledByReason)70, RolePlus.JACKAL },
         { (KilledByReason)71, RolePlus.JACKAL },
         { (KilledByReason)72, RolePlus.INQUISITOR },
@@ -79,26 +81,43 @@ class Handler
 
     public static List<int> handledPlayers = [];
 
+    public static List<int> autoCrossedSlots = [];
+
     public static void Reset()
     {
         handledPlayers.Clear();
+        autoCrossedSlots.Clear();
+    }
+
+    internal static void HandleKillRecords(List<KillRecord> killRecords)
+    {
+        if (
+            !ModSettings.GetBool("Auto Override Killed")
+            && !ModSettings.GetBool("Auto Crossout Killed")
+        )
+            return;
+
+        Console.WriteLine("RLO handling kill records");
+        foreach (KillRecord killRecord in killRecords)
+        {
+            if (handledPlayers.Contains(killRecord.playerId))
+            {
+                Console.WriteLine($"RLO Skipping kill record for {killRecord.playerId}");
+                continue;
+            }
+            handledPlayers.Add(killRecord.playerId);
+            Console.WriteLine($"RLO Handling kill record for {killRecord.playerId}");
+
+            HandleKillRecordKilled(killRecord, killRecords);
+            if (ModSettings.GetBool("Auto Override Killers"))
+                HandleKillRecordKillers(killRecord);
+        }
     }
 
     internal static void HandleChatLogMessage(ChatLogMessage message)
     {
         if (!RolelistOverrides.CheckPanel())
             return;
-        if (message.chatLogEntry is ChatLogWhoDiedEntry)
-        {
-            ChatLogWhoDiedEntry data = message.chatLogEntry as ChatLogWhoDiedEntry;
-            if (
-                ModSettings.GetBool("Auto Override Killed")
-                || ModSettings.GetBool("Auto Crossout Killed")
-            )
-                HandleKillRecordKilled(data.killRecord);
-            if (ModSettings.GetBool("Auto Override Killers"))
-                HandleKillRecordKillers(data.killRecord);
-        }
         if (
             message.chatLogEntry is ChatLogGameMessageEntry
             && ModSettings.GetBool("Auto Override Day Abilities")
@@ -149,11 +168,11 @@ class Handler
         }
     }
 
-    internal static void HandleKillRecordKilled(KillRecord killRecord)
+    internal static void HandleKillRecordKilled(
+        KillRecord killRecord,
+        List<KillRecord> allKillRecords
+    )
     {
-        if (handledPlayers.Contains(killRecord.playerId))
-            return;
-        handledPlayers.Add(killRecord.playerId);
         Role killedRole = killRecord.TrueRole();
         FactionType killedFaction = killRecord.TrueFaction();
         bool ogStoned = false;
@@ -170,7 +189,8 @@ class Handler
         if (ModSettings.GetBool("Auto Override Killed"))
             RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
                 killedRole,
-                killedFaction
+                killedFaction,
+                allKillRecords
             );
 
         if (ogStoned || !ModSettings.GetBool("Auto Crossout Killed"))
@@ -188,7 +208,9 @@ class Handler
 
         Console.WriteLine($"RLO Adding crossout for {killedRole} at position {position}");
         RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
+
         roleListItem.SetCrossout(true);
+        autoCrossedSlots.Add(position);
     }
 
     internal static void HandleKillRecordKillers(KillRecord killRecord)
@@ -262,6 +284,7 @@ class Handler
                 );
                 RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
                 roleListItem.SetCrossout(true);
+                autoCrossedSlots.Add(position);
             }
         }
     }

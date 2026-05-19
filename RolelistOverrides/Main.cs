@@ -20,9 +20,6 @@ public class RolelistOverrides
     public static List<Tuple<Role, int>> overriddenRoles = [];
     public static List<PartialRoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
-
-    private static HudGraveyardPanel _gyPanel = null;
-
     public static List<Role> vanillaOutliers =
     [
         Role.VAMPIRE,
@@ -72,24 +69,6 @@ public class RolelistOverrides
         }
     }
 
-    public static HudGraveyardPanel GYPanel
-    {
-        get
-        {
-            if (_gyPanel is null)
-            {
-                foreach (
-                    HudGraveyardPanel pan in UnityEngine.Object.FindObjectsOfType<HudGraveyardPanel>()
-                )
-                {
-                    if (pan.isSetup && _gyPanel is null)
-                        _gyPanel = pan;
-                }
-            }
-            return _gyPanel;
-        }
-    }
-
     public static bool CheckPanel()
     {
         if (Panel is null || Panel.roleListItems.Count == 0)
@@ -118,6 +97,7 @@ public class RolelistOverrides
                 hooked = true;
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged +=
                     Handler.HandleChatLogMessage;
+                Service.Game.Sim.simulation.killRecords.OnChanged += Handler.HandleKillRecords;
                 Reset();
                 Handler.Reset();
             }
@@ -126,6 +106,7 @@ public class RolelistOverrides
                 hooked = false;
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged -=
                     Handler.HandleChatLogMessage;
+                Service.Game.Sim.simulation.killRecords.OnChanged -= Handler.HandleKillRecords;
             }
             if (
                 gameInfoObservation.Data.gamePhase == GamePhase.PLAY
@@ -170,37 +151,36 @@ public class RolelistOverrides
             if (roleDeckSlot.Role1.EquivalentTo(role))
                 knownRoleCount++;
         }
+        Console.WriteLine($"RLO Known Role Rolelist count for {role}: {knownRoleCount}");
+
         return knownRoleCount;
     }
 
-    public static int CountGraveyardRoles(Role role)
+    public static int CountGraveyardRoles(Role role, List<KillRecord> killRecords)
     {
-        if (GYPanel is null)
-        {
-            Console.WriteLine("RLO Unable to get graveyard panel");
-            return 0;
-        }
         int deadKnownCount = 0;
         bool amIIncluded = false;
         PlayerIdentityData myIdentity = Pepper.GetMyCurrentIdentity();
-        foreach (GraveyardItem gyItem in GYPanel.graveyardItems)
+        foreach (KillRecord killRecord in killRecords)
         {
-            KillRecord killRecord = gyItem._mKillRecord;
             if (killRecord.TrueRole().EquivalentTo(role))
                 deadKnownCount++;
             if (killRecord.playerId == myIdentity.position)
                 amIIncluded = true;
         }
 
-        if (!amIIncluded && myIdentity.role == role)
+        if (!amIIncluded && myIdentity.role.EquivalentTo(role))
             deadKnownCount++;
+
+        Console.WriteLine($"RLO Graveyard + Self count for {role}: {deadKnownCount}");
 
         return deadKnownCount;
     }
 
     public static int OverrideRolelistIfRoleCountLessThanDeadCount(
         Role role,
-        FactionType faction = FactionType.NONE
+        FactionType faction,
+        List<KillRecord> killRecords
     )
     {
         if (!CheckPanel())
@@ -212,7 +192,7 @@ public class RolelistOverrides
         if (knownRoleCount == 0)
             return OverrideRolelist(role, faction, false);
 
-        int deadKnownCount = CountGraveyardRoles(role);
+        int deadKnownCount = CountGraveyardRoles(role, killRecords);
         if (knownRoleCount < deadKnownCount)
         {
             Console.WriteLine(
@@ -427,7 +407,7 @@ public class RolelistOverrides
                 continue;
             if (roleDeckSlot.Role1.EquivalentTo(role) && roleDeckSlot.Role2 == Role.NONE)
             {
-                if (!noIgnoreSoloRoles || roleListItem.isCrossedOut)
+                if (!noIgnoreSoloRoles || Handler.autoCrossedSlots.Contains(index))
                     continue;
             }
             if (!CheckOutlierValidity(role, roleDeckSlot))
