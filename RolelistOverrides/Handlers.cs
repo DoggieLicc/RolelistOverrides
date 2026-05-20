@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using BetterTOS2;
 using Game.Interface;
 using RolelistOverrides.Utils;
+using Server.Shared.Info;
 using Server.Shared.Messages;
 using Server.Shared.State;
 using Server.Shared.State.Chat;
+using Services;
 using SML;
 
 namespace RolelistOverrides;
@@ -83,10 +85,13 @@ class Handler
 
     public static List<int> autoCrossedSlots = [];
 
+    public static List<int> knownTownTraitors = [];
+
     public static void Reset()
     {
         handledPlayers.Clear();
         autoCrossedSlots.Clear();
+        knownTownTraitors.Clear();
     }
 
     internal static void HandleKillRecords(List<KillRecord> killRecords)
@@ -186,6 +191,14 @@ class Handler
         if (!RolelistOverrides.CheckRole(killedRole) || RolelistOverrides.IsRoleBanned(killedRole))
             return;
 
+        if (knownTownTraitors.Contains(killRecord.playerId))
+        {
+            Console.WriteLine(
+                $"RLO Player {killRecord.playerId}({killedRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
+            );
+            killedFaction = FactionType.TOWN;
+        }
+
         Console.WriteLine($"RLO Adding override for {killedRole} on death");
         if (ModSettings.GetBool("Auto Override Killed"))
             RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
@@ -246,6 +259,34 @@ class Handler
         RolelistOverrides.OverrideRolelistIfNotExist(role);
     }
 
+    internal static List<int> FindTownTraitors()
+    {
+        List<PlayerEffectsObservation> playerEffectsObs = Service.Game.Sim.info.playerEffects;
+        List<int> townTraitors = [];
+        foreach (PlayerEffectsObservation playerEffectOb in playerEffectsObs)
+        {
+            int playerEffectPos = playerEffectOb.Data.playerPosition;
+            List<EffectType> effects = playerEffectOb.Data.effects;
+
+            if (townTraitors.Contains(playerEffectPos))
+                continue;
+
+            if (!BTOSInfo.IS_MODDED && effects.Contains(EffectType.TOWN_TRAITOR))
+                townTraitors.Add(playerEffectPos);
+
+            if (
+                BTOSInfo.IS_MODDED
+                && (
+                    effects.Contains((EffectType)102) // Coven TT
+                    || effects.Contains((EffectType)103) // Apoc TT
+                    || effects.Contains((EffectType)108) // Egotist Townie
+                )
+            )
+                townTraitors.Add(playerEffectPos);
+        }
+        return townTraitors;
+    }
+
     internal static void HandleOnGameStart()
     {
         if (
@@ -255,10 +296,21 @@ class Handler
             return;
         if (!RolelistOverrides.CheckPanel())
             return;
+
+        knownTownTraitors = FindTownTraitors();
+
         for (int i = 0; i < RolelistOverrides.Panel.roleListItems.Count; i++)
         {
             Role playerRole = Pepper.GetDiscussionPlayerRoleIfKnown(i);
             FactionType playerFaction = Pepper.GetDiscussionPlayerFactionIfKnown(i);
+
+            if (knownTownTraitors.Contains(i))
+            {
+                Console.WriteLine(
+                    $"RLO Player {i}({playerRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
+                );
+                playerFaction = FactionType.TOWN;
+            }
 
             if (!RolelistOverrides.CheckRole(playerRole))
                 continue;
