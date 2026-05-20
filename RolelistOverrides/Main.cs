@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using BetterTOS2;
 using CommandLib.API;
 using Game.Interface;
@@ -16,6 +18,7 @@ namespace RolelistOverrides;
 [Mod.SalemMod]
 public class RolelistOverrides
 {
+    public static Assembly betterTos = null;
     public static List<Tuple<Role, int>> overriddenRoles = [];
     public static List<PartialRoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
@@ -48,6 +51,29 @@ public class RolelistOverrides
         CommandRegistry.AddCommand(new ClearRolesCommand("clear"));
         CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
         CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
+
+        try
+        {
+            betterTos = Assembly.LoadFrom(
+                Path.Combine(AppContext.BaseDirectory, "SalemModLoader\\Mods\\BetterTOS2.dll")
+            );
+        }
+        catch
+        {
+            Console.WriteLine("RLO BetterTOS2 was not found.");
+        }
+    }
+
+    public static bool IsModded()
+    {
+        if (betterTos is null || !ModStates.IsEnabled("curtis.tuba.better.tos2"))
+            return false;
+
+        Type btosInfo = betterTos.GetType("BetterTOS2.BTOSInfo");
+        return (bool)
+            btosInfo
+                .GetField("IS_MODDED", BindingFlags.Static | BindingFlags.Public)
+                .GetValue(null);
     }
 
     public static HudRoleListPanel Panel
@@ -348,14 +374,14 @@ public class RolelistOverrides
             || role == Role.DEATH
         )
             return true;
-        if (!BTOSInfo.IS_MODDED)
+        if (!IsModded())
             return role < Role.ROLE_COUNT;
         return role < RolePlus.ROLE_COUNT;
     }
 
     public static bool CheckFaction(FactionType faction)
     {
-        if (!BTOSInfo.IS_MODDED)
+        if (!IsModded())
             return faction < FactionType.UNKNOWN;
         return faction < FactionTypePlus.FACTION_COUNT;
     }
@@ -441,14 +467,10 @@ public class RolelistOverrides
                     }
                 }
             }
-            if (
-                !BTOSInfo.IS_MODDED
-                && vanillaOutliers.Contains(role)
-                && roleDeckSlot.Role1 == Role.ANY
-            )
+            if (!IsModded() && vanillaOutliers.Contains(role) && roleDeckSlot.Role1 == Role.ANY)
                 isValid = true;
             if (
-                BTOSInfo.IS_MODDED
+                IsModded()
                 && btosOutliers.Contains(role)
                 && (
                     roleDeckSlot.Role1 == RolePlus.ANY
@@ -477,11 +499,7 @@ public class RolelistOverrides
                     if (roleBucket2.roles.ContainsE(role) && roleDeckSlot.Faction2 == faction)
                         addWrongFactionPenalty = false;
                 }
-                if (
-                    BTOSInfo.IS_MODDED
-                    && faction == FactionTypePlus.JACKAL
-                    && role != RolePlus.JACKAL
-                )
+                if (IsModded() && faction == FactionTypePlus.JACKAL && role != RolePlus.JACKAL)
                     addWrongFactionPenalty = false;
                 if (addWrongFactionPenalty)
                 {
@@ -507,7 +525,7 @@ public class RolelistOverrides
         if (!CheckPanel())
             return true;
         List<Role> modifiers = Service.Game.Sim.simulation.roleDeckBuilder.Data.modifierCards;
-        if (!BTOSInfo.IS_MODDED)
+        if (!IsModded())
         {
             if (!vanillaOutliers.Contains(role))
                 return true;

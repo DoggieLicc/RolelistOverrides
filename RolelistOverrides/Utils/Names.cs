@@ -434,7 +434,7 @@ public class NameUtils
     {
         name = name.Trim().ToUpper().Replace("?", "").Replace("~", "");
         Role foundRole;
-        if (!BTOSInfo.IS_MODDED)
+        if (!RolelistOverrides.IsModded())
             foundRole = VanillaNameToRole(name);
         else
             foundRole = BtosNameToRole(name);
@@ -442,7 +442,7 @@ public class NameUtils
         if (foundRole != Role.NONE)
             return foundRole;
 
-        if (!BTOSInfo.IS_MODDED)
+        if (!RolelistOverrides.IsModded())
             foundRole = VanillaShortNameToRole(name);
         else
             foundRole = BtosShortNameToRole(name);
@@ -456,7 +456,7 @@ public class NameUtils
     {
         name = name.Trim().ToUpper().Replace("?", "").Replace("~", "");
         FactionType foundFaction;
-        if (!BTOSInfo.IS_MODDED)
+        if (!RolelistOverrides.IsModded())
             foundFaction = VanillaNameToFaction(name);
         else
             foundFaction = BtosNameToFaction(name);
@@ -464,7 +464,7 @@ public class NameUtils
         if (foundFaction != FactionType.NONE)
             return foundFaction;
 
-        if (!BTOSInfo.IS_MODDED)
+        if (!RolelistOverrides.IsModded())
             foundFaction = VanillaShortNameToFaction(name);
         else
             foundFaction = BtosShortNameToFaction(name);

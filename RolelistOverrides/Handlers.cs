@@ -137,7 +137,7 @@ class Handler
                     revealedRole = Role.MAYOR;
                     break;
                 case GameFeedbackMessage.MARSHAL_TRIBUNAL:
-                    if (!BTOSInfo.IS_MODDED)
+                    if (!RolelistOverrides.IsModded())
                         revealedRole = Role.MARSHAL;
                     break;
                 case GameFeedbackMessage.FAMINE_HAS_EMERGED:
@@ -153,19 +153,19 @@ class Handler
                     revealedRole = Role.DEATH;
                     break;
                 case (GameFeedbackMessage)1019:
-                    if (BTOSInfo.IS_MODDED)
+                    if (RolelistOverrides.IsModded())
                         revealedRole = RolePlus.MARSHAL;
                     break;
                 case (GameFeedbackMessage)1021:
-                    if (BTOSInfo.IS_MODDED)
+                    if (RolelistOverrides.IsModded())
                         revealedRole = RolePlus.JUDGE;
                     break;
                 case (GameFeedbackMessage)1032:
-                    if (BTOSInfo.IS_MODDED)
+                    if (RolelistOverrides.IsModded())
                         revealedRole = RolePlus.STARSPAWN;
                     break;
                 case (GameFeedbackMessage)1097:
-                    if (BTOSInfo.IS_MODDED)
+                    if (RolelistOverrides.IsModded())
                         revealedRole = RolePlus.DEATH;
                     break;
             }
@@ -240,7 +240,7 @@ class Handler
         foreach (KilledByReason killReason in killedByReasons)
         {
             Role killerRole = vanillaKillReasonToRole.GetValueOrDefault(killReason, Role.NONE);
-            if (BTOSInfo.IS_MODDED)
+            if (RolelistOverrides.IsModded())
                 killerRole = moddedKillReasonToRole.GetValueOrDefault(killReason, Role.NONE);
 
             if (killerRole == Role.NONE)
@@ -271,11 +271,11 @@ class Handler
             if (townTraitors.Contains(playerEffectPos))
                 continue;
 
-            if (!BTOSInfo.IS_MODDED && effects.Contains(EffectType.TOWN_TRAITOR))
+            if (!RolelistOverrides.IsModded() && effects.Contains(EffectType.TOWN_TRAITOR))
                 townTraitors.Add(playerEffectPos);
 
             if (
-                BTOSInfo.IS_MODDED
+                RolelistOverrides.IsModded()
                 && (
                     effects.Contains((EffectType)102) // Coven TT
                     || effects.Contains((EffectType)103) // Apoc TT
