@@ -293,7 +293,7 @@ public class NameUtils
             "PESTI" => RolePlus.PESTILENCE,
             "PEST" => RolePlus.PESTILENCE,
             "DEATH" => RolePlus.DEATH,
-            "CUSRED" => RolePlus.CURSED_SOUL,
+            "CURSED" => RolePlus.CURSED_SOUL,
             "CS" => RolePlus.CURSED_SOUL,
             "JACK" => RolePlus.JACKAL,
             "MARSH" => RolePlus.MARSHAL,

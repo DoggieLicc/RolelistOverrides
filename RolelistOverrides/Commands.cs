@@ -288,7 +288,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null)
 
     public string GetHelpMessage()
     {
-        return "<b>/setrole <Role> <Position> [? / ~] or /ar - Add a role override to the current rolelist";
+        return "<b>/setrole <Role> <Position> [? / ~] or /sr - Add a role override to the current rolelist";
     }
 }
 

@@ -326,7 +326,7 @@ class Handler
             if (ModSettings.GetBool("Auto Crossout Team & Self"))
             {
                 if (handledPlayers.Contains(i))
-                    return;
+                    continue;
                 handledPlayers.Add(i);
 
                 Console.WriteLine($"RLO Adding teammate crossout for {playerRole}");

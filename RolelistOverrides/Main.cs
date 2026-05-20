@@ -355,8 +355,10 @@ public class RolelistOverrides
 
         PartialRoleDeckSlot roleDeckSlot = originalRoleListItems[position];
         roleListItems[position].SetRole(roleDeckSlot);
-        roleListItems[position].SetCrossout(false);
         roleListItems[position].SetItalics(false);
+
+        if (Handler.autoCrossedSlots.Contains(position))
+            roleListItems[position].SetCrossout(false);
 
         overriddenRoles.RemoveAll(o => o.Item2 == position);
 
