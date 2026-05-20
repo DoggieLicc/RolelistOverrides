@@ -420,8 +420,12 @@ public class RolelistOverrides
                 if (roleBucket1.roles.ContainsE(role))
                 {
                     //Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
-                    count += roleBucket1.roles.Count;
                     isValid = true;
+                    foreach (Role bRole in roleBucket1.roles)
+                    {
+                        if (!IsRoleBanned(bRole))
+                            count++;
+                    }
                 }
             }
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
@@ -429,8 +433,12 @@ public class RolelistOverrides
                 if (roleBucket2.roles.ContainsE(role))
                 {
                     //Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
-                    count += roleBucket2.roles.Count;
                     isValid = true;
+                    foreach (Role bRole in roleBucket2.roles)
+                    {
+                        if (!IsRoleBanned(bRole))
+                            count++;
+                    }
                 }
             }
             if (
