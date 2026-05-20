@@ -49,7 +49,7 @@ Sets an override to the rolelist with the specified role at a specified position
 
 <b>role</b>: The role to set the override for. Can be a role mention, role name, or short role name (dep, arso, etc.).
 <b>position</b>: The position in the rolelist to set the override for. The first slot is #1.
-<b>?</b>: Use <b>?</b> in an argument to mark the override as <b>unconfirmed</b>.
+<b>?</b>: Use <b>?</b> in any argument to mark the override as <b>unconfirmed</b>.
 <b>~</b>: Use <b>~</b> in any argument to also crossout the slot.
 <b><size=120%>Example:</size> /setrole Amne 3</b> - Sets an override for Amnesiac at the 3rd slot in the rolelist.
 </indent>

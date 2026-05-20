@@ -43,7 +43,7 @@ public class RolelistOverrides
 
     public static void Start()
     {
-        Console.WriteLine("RolelistOverrides works!");
+        ModLogger.Log("RolelistOverrides works!");
         CommandRegistry.AddCommand(new AddRoleCommand("addrole", ["ar"]));
         CommandRegistry.AddCommand(new SetRoleAtPositionCommand("setrole", ["sr"]));
         CommandRegistry.AddCommand(new RemoveRoleCommand("removerole", ["rr"]));
@@ -60,7 +60,7 @@ public class RolelistOverrides
         }
         catch
         {
-            Console.WriteLine("RLO BetterTOS2 was not found.");
+            ModLogger.Log("BetterTOS2 was not found.");
         }
     }
 
@@ -174,7 +174,7 @@ public class RolelistOverrides
             if (roleDeckSlot.Role1.EquivalentTo(role))
                 knownRoleCount++;
         }
-        Console.WriteLine($"RLO Known Role Rolelist count for {role}: {knownRoleCount}");
+        ModLogger.Log("Known Role Rolelist count for {role}: {knownRoleCount}");
 
         return knownRoleCount;
     }
@@ -195,7 +195,7 @@ public class RolelistOverrides
         if (!amIIncluded && myIdentity.role.EquivalentTo(role))
             deadKnownCount++;
 
-        Console.WriteLine($"RLO Graveyard + Self count for {role}: {deadKnownCount}");
+        ModLogger.Log("Graveyard + Self count for {role}: {deadKnownCount}");
 
         return deadKnownCount;
     }
@@ -218,8 +218,8 @@ public class RolelistOverrides
         int deadKnownCount = CountGraveyardRoles(role, killRecords);
         if (knownRoleCount < deadKnownCount)
         {
-            Console.WriteLine(
-                $"RLO Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
+            ModLogger.Log(
+                $" Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
             );
             return OverrideRolelist(role, faction, false);
         }
@@ -320,14 +320,14 @@ public class RolelistOverrides
         }
         if (markUnconfirmed)
         {
-            Console.WriteLine($"RLO Marking {role}({position}) as unconfirmed");
+            ModLogger.Log("Marking {role}({position}) as unconfirmed");
             newFaction1 = FactionType.NONE;
             newRole2 = Role.NONE;
             newFaction2 = FactionType.NONE;
         }
 
-        Console.WriteLine(
-            $"RLO Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2}[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
+        ModLogger.Log(
+            $" Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2})[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
         );
         roleListItems[position]
             .SetRole(new PartialRoleDeckSlot(newRole1, newRole2, newFaction1, newFaction2));
@@ -397,7 +397,7 @@ public class RolelistOverrides
         List<RoleListItem> roleListItems = Panel.roleListItems;
         List<Tuple<int, int>> validSlotsNCount = [];
         int index = -1;
-        Console.WriteLine($"RLO Finding valid slot for {role}({faction})");
+        ModLogger.Log("Finding valid slot for {role}({faction})");
         foreach (RoleListItem roleListItem in roleListItems)
         {
             index++;
@@ -411,7 +411,7 @@ public class RolelistOverrides
             // Get original slot if marked as unconfirmed
             if (roleListItem.faction == FactionType.NONE && CheckRole(roleListItem.role))
             {
-                Console.WriteLine($"RLO Using original slot for slot {index}");
+                ModLogger.Log("Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 if (!roleListItem.role.EquivalentTo(role))
                     count = 100; // High count so other slots get priority
@@ -447,7 +447,7 @@ public class RolelistOverrides
             {
                 if (roleBucket1.roles.ContainsE(role))
                 {
-                    //Console.WriteLine($"RLO RoleBucket1 {roleBucket1} contains {role} in slot {index}");
+                    //ModLogger.Log("RoleBucket1 {roleBucket1} contains {role} in slot {index}");
                     isValid = true;
                     foreach (Role bRole in roleBucket1.roles)
                     {
@@ -460,7 +460,7 @@ public class RolelistOverrides
             {
                 if (roleBucket2.roles.ContainsE(role))
                 {
-                    //Console.WriteLine($"RLO RoleBucket2 {roleBucket2} contains {role} in slot {index}");
+                    //ModLogger.Log("RoleBucket2 {roleBucket2} contains {role} in slot {index}");
                     isValid = true;
                     foreach (Role bRole in roleBucket2.roles)
                     {
@@ -516,7 +516,7 @@ public class RolelistOverrides
             validSlotsNCount.Sort((x, y) => x.Item2 - y.Item2);
             return validSlotsNCount[0].Item1;
         }
-        Console.WriteLine($"RLO Unable to find valid slot for {role}");
+        ModLogger.Log("Unable to find valid slot for {role}");
         return -1;
     }
 

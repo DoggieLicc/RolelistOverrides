@@ -448,7 +448,7 @@ public class NameUtils
             foundRole = BtosShortNameToRole(name);
 
         if (foundRole == Role.NONE)
-            Console.WriteLine($"RLO Unable to get role from {name}");
+            ModLogger.Log("Unable to get role from {name}");
         return foundRole;
     }
 
@@ -470,7 +470,7 @@ public class NameUtils
             foundFaction = BtosShortNameToFaction(name);
 
         if (foundFaction == FactionType.NONE)
-            Console.WriteLine($"RLO Unable to get faction from {name}");
+            ModLogger.Log("Unable to get faction from {name}");
         return foundFaction;
     }
 }

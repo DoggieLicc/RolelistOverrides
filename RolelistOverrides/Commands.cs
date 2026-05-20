@@ -74,7 +74,15 @@ public abstract class RolelistOverrideCommand(string name, string[] aliases = nu
         if (!RolelistOverrides.CheckPanel())
             return new(false, "The rolelist is empty for some reason (likely replay mod)");
 
-        return Run(args);
+        try
+        {
+            return Run(args);
+        }
+        catch (Exception e)
+        {
+            ModLogger.Log("Excpetion occured while running command: {e}");
+            return new(false, $"Excpetion occured while running command (tell doggie): {e}");
+        }
     }
 
     public abstract Tuple<bool, string> Run(string[] args);
