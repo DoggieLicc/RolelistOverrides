@@ -421,10 +421,14 @@ public class NameUtils
             "FROG" => FactionTypePlus.FROGS,
             "LION" => FactionTypePlus.LIONS,
             "HAWK" => FactionTypePlus.HAWKS,
-            "JUDGE" => FactionTypePlus.JUDGE,
+            "JUDG" => FactionTypePlus.JUDGE,
             "EGO" => FactionTypePlus.EGOTIST,
             "E" => FactionTypePlus.EGOTIST,
             "PAND" => FactionTypePlus.PANDORA,
+            "AUDI" => FactionTypePlus.AUDITOR,
+            "SS" => FactionTypePlus.STARSPAWN,
+            "INQ" => FactionTypePlus.INQUISITOR,
+            "LOVER" => FactionTypePlus.LOVERS,
             "P" => FactionTypePlus.PANDORA,
             "COMP" => FactionTypePlus.COMPLIANCE,
             _ => FactionType.NONE,
@@ -432,8 +436,9 @@ public class NameUtils
 
     public static Role NameToRole(string name)
     {
-        name = name.Trim().ToUpper().Replace("?", "").Replace("~", "");
+        name = name.ToUpper();
         Role foundRole;
+
         if (!RolelistOverrides.IsModded())
             foundRole = VanillaNameToRole(name);
         else
@@ -448,14 +453,15 @@ public class NameUtils
             foundRole = BtosShortNameToRole(name);
 
         if (foundRole == Role.NONE)
-            ModLogger.Log("Unable to get role from {name}");
+            ModLogger.Log($"Unable to get role from {name}");
         return foundRole;
     }
 
     public static FactionType NameToFaction(string name)
     {
-        name = name.Trim().ToUpper().Replace("?", "").Replace("~", "");
+        name = name.ToUpper();
         FactionType foundFaction;
+
         if (!RolelistOverrides.IsModded())
             foundFaction = VanillaNameToFaction(name);
         else
@@ -470,7 +476,8 @@ public class NameUtils
             foundFaction = BtosShortNameToFaction(name);
 
         if (foundFaction == FactionType.NONE)
-            ModLogger.Log("Unable to get faction from {name}");
+            ModLogger.Log($"Unable to get faction from {name}");
+
         return foundFaction;
     }
 }

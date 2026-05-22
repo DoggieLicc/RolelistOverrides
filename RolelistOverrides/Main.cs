@@ -213,7 +213,7 @@ public class RolelistOverrides
 
         int knownRoleCount = CountRolelistRoles(role);
         if (knownRoleCount == 0)
-            return OverrideRolelist(role, faction, false);
+            return OverrideRolelist(role, faction);
 
         int deadKnownCount = CountGraveyardRoles(role, killRecords);
         if (knownRoleCount < deadKnownCount)
@@ -221,7 +221,7 @@ public class RolelistOverrides
             ModLogger.Log(
                 $" Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
             );
-            return OverrideRolelist(role, faction, false);
+            return OverrideRolelist(role, faction);
         }
         return -1;
     }
@@ -238,22 +238,29 @@ public class RolelistOverrides
         if (knownRoleCount > 0)
             return -1;
 
-        return OverrideRolelist(role, faction, false);
+        return OverrideRolelist(role, faction);
     }
 
     public static int OverrideRolelist(
         Role role,
         FactionType faction = FactionType.NONE,
-        bool markUnconfirmed = false
+        bool markUnconfirmed = false,
+        bool forceFactionOverride = false
     )
     {
         if (!CheckPanel())
             return -1;
         int position = FindValidSlot(role, faction);
-        return OverrideRolelist(role, position, markUnconfirmed);
+        return OverrideRolelist(role, position, markUnconfirmed, forceFactionOverride, faction);
     }
 
-    public static int OverrideRolelist(Role role, int position, bool markUnconfirmed)
+    public static int OverrideRolelist(
+        Role role,
+        int position,
+        bool markUnconfirmed,
+        bool forceFactionOverride,
+        FactionType faction
+    )
     {
         if (!CheckRole(role))
             return -1;
@@ -271,11 +278,13 @@ public class RolelistOverrides
         FactionType validFaction1 = FactionType.NONE;
         FactionType validFaction2 = FactionType.NONE;
 
-        Role newRole1 = Role.NONE;
+        Role newRole1 = role;
         Role newRole2 = Role.NONE;
         FactionType newFaction1 = FactionType.NONE;
         FactionType newFaction2 = FactionType.NONE;
 
+        if (!markUnconfirmed && !(forceFactionOverride && faction != FactionType.NONE))
+        {
         // Get flexed factions of role-buckets if they contain our role
         if (roleListItem.faction != FactionType.NONE)
         {
@@ -298,9 +307,6 @@ public class RolelistOverrides
                 validFaction2 = roleListItem.faction2;
         }
 
-        newRole1 = role;
-        newRole2 = Role.NONE;
-        newFaction2 = FactionType.NONE;
         if (validFaction1 == FactionType.NONE)
         {
             newFaction1 = SharedRoleData.GetRoleData(role).factionType;
@@ -318,13 +324,16 @@ public class RolelistOverrides
             newRole2 = role;
             newFaction2 = validFaction2;
         }
-        if (markUnconfirmed)
+        }
+        else if (markUnconfirmed)
         {
-            ModLogger.Log("Marking {role}({position}) as unconfirmed");
+            ModLogger.Log($"Marking {role}({position}) as unconfirmed");
             newFaction1 = FactionType.NONE;
             newRole2 = Role.NONE;
             newFaction2 = FactionType.NONE;
         }
+        else
+            newFaction1 = faction;
 
         ModLogger.Log(
             $" Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2})[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"

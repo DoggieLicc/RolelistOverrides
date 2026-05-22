@@ -5,7 +5,7 @@
     "DoggieLicc"
   ],
   "Description": "Add overrides to the rolelist to easily keep track of which roles are in the game.",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "RequiredMods": [
     "voidbehemoth.commandlib",
     "JAN.modpagelib"
@@ -45,6 +45,12 @@
       {
         "Name": "Auto Override Day Abilities",
         "Description": "Automatically add overrides for Day abilities, such as a Mayor's reveal.",
+        "DefaultValue": false,
+        "AvailableInGame": true
+      },
+      {
+        "Name": "/addrole: Always Override Faction",
+        "Description": "If enabled, Then <b>/addrole</b> will always override factions if a faction is specified, not just when <b>!</b> is used.",
         "DefaultValue": false,
         "AvailableInGame": true
       }

@@ -9,30 +9,30 @@ There are also options to automatically add overrides on certain events (Such as
 
 <size=200%><b>Auto Override Settings:</b></size><indent=4%>
 By default, auto overrides are turned off. Enable them in the mod settings at your own discretion.
-<size=150%><b><noparse>Auto Override Team & Self</noparse></b></size><indent=6%>
+<size=140%><b><noparse>Auto Override Team & Self</noparse></b></size><indent=6%>
 Automatically add role overrides for you and your teammates when the game starts.
 <b>NOTE:</b> Overrides don't automatically update on Retrains, Soul Swaps, or Promotion.
 </indent>
-<size=150%><b><noparse>Auto Override Killed</noparse></b></size><indent=6%>
+<size=140%><b><noparse>Auto Override Killed</noparse></b></size><indent=6%>
 Automatically add role overrides for killed players' roles.
 Overrides won't be added if there are more slots that match the player's role in the rolelist than killed players' roles that match the role.
 <b>NOTE:</b> Enchanters and Illusionists can trick this!
 </indent>
-<size=150%><b><noparse>Auto Crossout Killed</noparse></b></size><indent=6%>
+<size=140%><b><noparse>Auto Crossout Killed</noparse></b></size><indent=6%>
 Automatically add crossouts for killed players' roles.
 <b>NOTE:</b> Enchanters and Illusionists can trick this!
 </indent>
-<size=150%><b><noparse>Auto Override Killers</noparse></b></size><indent=6%>
+<size=140%><b><noparse>Auto Override Killers</noparse></b></size><indent=6%>
 Automatically add role overrides for killed players' causes of death.
 </indent>
-<size=150%><b><noparse>Auto Override Day Abilities</noparse></b></size><indent=6%>
+<size=140%><b><noparse>Auto Override Day Abilities</noparse></b></size><indent=6%>
 Automatically add role overrides on certain Day ability uses.
 <indent=8%>- Mayor/Marshal/Prosectuor Reveals
 - Acolytes transforming to Horsemen
 - (BTOS2) A Judge's Court or A Starspawn's Daybreak</indent></indent>
 </indent>
 <size=200%><b>Commands:</b></size><indent=4%>
-<size=150%><b><noparse>/addrole <role> [faction] [? / ~]</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/addrole <role> [faction] [? / ! / ~]</noparse></b></size><indent=6%>
 Alias: <b>/ar</b>
 Add an override to the rolelist with the specified role.
 
@@ -40,20 +40,24 @@ Add an override to the rolelist with the specified role.
 <b>faction</b>: The faction to prioritize overriding.
 <b>?</b>: Use <b>?</b> in any argument to mark the override as <b>unconfirmed</b>.
 <b>~</b>: Use <b>~</b> in any argument to also crossout the slot.
+<b>!</b>: Use <b>!</b> in any argument to also replace the original slot's faction with the specified <b>faction</b>. Can't be used with <b>?</b>.
 <b><size=120%>Example:</size> /addrole Tracker Vampire</b> - Adds an override for Tracker, prioritizing Vampire-aligned slots first.
 <b><size=120%>Example:</size> /addrole VM ?</b> - Adds an override for Voodoo Master, marked as unconfirmed.
+<b><size=120%>Example:</size> /addrole Jailor Cov!</b> - Adds an override for Coven-aligned Jailor, and the slot will be set as Coven-aligned.
 </indent>
-<size=150%><b><noparse>/setrole <role> <position> [? / ~]</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/setrole <role> [faction] <position> [? / ~]</noparse></b></size><indent=6%>
 Alias: <b>/sr</b>
 Sets an override to the rolelist with the specified role at a specified position.
 
-<b>role</b>: The role to set the override for. Can be a role mention, role name, or short role name (dep, arso, etc.).
+<b>role</b>: The role to set the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>faction</b>: (Optional) If a <b>faction</b> is specified, then the overriden slot will use that faction. Can't be used with <b>?</b>.
 <b>position</b>: The position in the rolelist to set the override for. The first slot is #1.
 <b>?</b>: Use <b>?</b> in any argument to mark the override as <b>unconfirmed</b>.
 <b>~</b>: Use <b>~</b> in any argument to also crossout the slot.
 <b><size=120%>Example:</size> /setrole Amne 3</b> - Sets an override for Amnesiac at the 3rd slot in the rolelist.
+<b><size=120%>Example:</size> /sr Deputy Vamp 5</b> - Sets an override for Vampire-aligned Deputy at the 5th slot in the rolelist.
 </indent>
-<size=150%><b><noparse>/removerole <role> [faction]</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/removerole <role> [faction]</noparse></b></size><indent=6%>
 Alias: <b>/rr</b>
 Removes an override from the rolelist by the specified role. Will remove the latest override added.
 
@@ -62,20 +66,20 @@ Removes an override from the rolelist by the specified role. Will remove the lat
 <b><size=120%>Example:</size> /removerole Baker Coven</b> - Removes the override for Coven-aligned Baker.
 <b><size=120%>Example:</size> /rr Mon</b> - Removes an override for Monarch.
 </indent>
-<size=150%><b><noparse>/removeat <position></noparse></b></size><indent=6%>
+<size=140%><b><noparse>/removeat <position></noparse></b></size><indent=6%>
 Alias: <b>/ra</b>
 Removes an override from the rolelist from the specified position.
 
 <b>position</b>: The position in the rolelist to remove the override for. The first slot is #1.
 <b><size=120%>Example:</size> /removeat 2</b> - Removes the override at the 2nd slot of the rolelist.
 </indent>
-<size=150%><b><noparse>/undo</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/undo</noparse></b></size><indent=6%>
 Removes the last override added.
 </indent>
-<size=150%><b><noparse>/clear</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/clear</noparse></b></size><indent=6%>
 Removes all overrides to restore the original list.
 </indent>
-<size=150%><b><noparse>/showlist</noparse></b></size><indent=6%>
+<size=140%><b><noparse>/showlist</noparse></b></size><indent=6%>
 Alias: <b>/sl</b>
 Shows the original rolelist in the chat without any overrides. Lines with an asterisk (*) have an override for them.
 </indent></indent>
@@ -84,4 +88,5 @@ Shows the original rolelist in the chat without any overrides. Lines with an ast
 - Slots with fewer possible roles are prioritized over slots with more possible roles (CT > RT).
 - If you have overrides marked as unconfirmed, they can be overriden if theres no other valid slots left, or if the target override role matches the unconfirmed role.
 - If there is faction data associated with the role, the mod will prioritize overriding slots which match that faction first.
+- Overrides keep the faction of the original slot, unless set manually by using <b>!</b> in <b>/addrole</b> or by specifing a faction in <b>/setrole</b>
 </indent></indent>
