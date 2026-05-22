@@ -103,18 +103,20 @@ class Handler
             return;
         if (!RolelistOverrides.CheckPanel())
             return;
-        ModLogger.Log("handling kill records");
+        ModLogger.Log("Handling kill records");
         foreach (KillRecord killRecord in killRecords)
         {
             if (handledPlayers.Contains(killRecord.playerId))
             {
-                ModLogger.Log("Skipping kill record for {killRecord.playerId}");
-                continue;
+                ModLogger.Log($"Skipping kill record for {killRecord.playerId}");
             }
-            handledPlayers.Add(killRecord.playerId);
-            ModLogger.Log("Handling kill record for {killRecord.playerId}");
+            else
+            {
+                handledPlayers.Add(killRecord.playerId);
+                ModLogger.Log($"Handling kill record for {killRecord.playerId}");
 
-            HandleKillRecordKilled(killRecord, killRecords);
+                HandleKillRecordKilled(killRecord, killRecords);
+            }
             if (ModSettings.GetBool("Auto Override Killers"))
                 HandleKillRecordKillers(killRecord);
         }
@@ -182,7 +184,7 @@ class Handler
         Role killedRole = killRecord.TrueRole();
         FactionType killedFaction = killRecord.TrueFaction();
         bool ogStoned = false;
-        ModLogger.Log("Handling Kill record {killedRole}({killedFaction})");
+        ModLogger.Log($"Handling Kill record {killedRole}({killedFaction})");
         if (killedRole == Role.STONED)
         {
             killedRole = Role.MEDUSA;
@@ -194,12 +196,12 @@ class Handler
         if (knownTownTraitors.Contains(killRecord.playerId))
         {
             ModLogger.Log(
-                $" Player {killRecord.playerId}({killedRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
+                $"Player {killRecord.playerId}({killedRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
             );
             killedFaction = FactionType.TOWN;
         }
 
-        ModLogger.Log("Adding override for {killedRole} on death");
+        ModLogger.Log($"Adding override for {killedRole} on death");
         if (ModSettings.GetBool("Auto Override Killed"))
             RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
                 killedRole,
@@ -210,21 +212,21 @@ class Handler
         if (ogStoned || !ModSettings.GetBool("Auto Crossout Killed"))
             return;
 
-        ModLogger.Log("Adding crossout for {killedRole} on death");
+        ModLogger.Log($"Adding crossout for {killedRole} on death");
         int position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
         if (position == -1)
         {
-            ModLogger.Log("unable to find slot to crossout for {killedRole}({killedFaction})");
+            ModLogger.Log($"Unable to find slot to crossout for {killedRole}({killedFaction})");
             return;
         }
 
-        ModLogger.Log("Adding crossout for {killedRole} at position {position}");
+        ModLogger.Log($"Adding crossout for {killedRole} at position {position}");
         RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
 
         if (roleListItem.isCrossedOut)
         {
             ModLogger.Log(
-                $" crossout already set for {killedRole} at position {position}, skipping"
+                $"Crossout already set for {killedRole} at position {position}, skipping"
             );
             return;
         }
@@ -253,7 +255,7 @@ class Handler
             return;
         if (!RolelistOverrides.CheckPanel())
             return;
-        ModLogger.Log("Adding override for {role} on reveal");
+        ModLogger.Log($"Adding override for {role} on reveal");
         RolelistOverrides.OverrideRolelistIfNotExist(role);
     }
 
@@ -292,6 +294,7 @@ class Handler
             && !ModSettings.GetBool("Auto Crossout Team & Self")
         )
             return;
+
         if (!RolelistOverrides.CheckPanel())
             return;
 
@@ -305,7 +308,7 @@ class Handler
             if (knownTownTraitors.Contains(i))
             {
                 ModLogger.Log(
-                    $" Player {i}({playerRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
+                    $"Player {i}({playerRole}) is a Town Traitor, treating them as Town-Aligned for slot-finder"
                 );
                 playerFaction = FactionType.TOWN;
             }
@@ -316,7 +319,7 @@ class Handler
             if (ModSettings.GetBool("Auto Override Team & Self"))
             {
                 ModLogger.Log(
-                    $" Adding teammate override for player {i}: {playerRole}({playerFaction})"
+                    $"Adding teammate override for player {i}: {playerRole}({playerFaction})"
                 );
                 RolelistOverrides.OverrideRolelistIfNotExist(playerRole, playerFaction);
             }
@@ -327,15 +330,15 @@ class Handler
                     continue;
                 handledPlayers.Add(i);
 
-                ModLogger.Log("Adding teammate crossout for {playerRole}");
+                ModLogger.Log($"Adding teammate crossout for {playerRole}");
                 int position = RolelistOverrides.FindValidSlot(playerRole, playerFaction, true);
                 if (position == -1)
                 {
-                    ModLogger.Log("unable to find teammate slot {playerRole}({playerFaction})");
+                    ModLogger.Log($"Unable to find teammate slot {playerRole}({playerFaction})");
                     return;
                 }
 
-                ModLogger.Log("Adding teammate crossout for {playerRole} at position {position}");
+                ModLogger.Log($"Adding teammate crossout for {playerRole} at position {position}");
                 RoleListItem roleListItem = RolelistOverrides.Panel.roleListItems[position];
                 roleListItem.SetCrossout(true);
                 autoCrossedSlots.Add(position);

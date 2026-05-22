@@ -174,7 +174,7 @@ public class RolelistOverrides
             if (roleDeckSlot.Role1.EquivalentTo(role))
                 knownRoleCount++;
         }
-        ModLogger.Log("Known Role Rolelist count for {role}: {knownRoleCount}");
+        ModLogger.Log($"Known Role Rolelist count for {role}: {knownRoleCount}");
 
         return knownRoleCount;
     }
@@ -195,7 +195,7 @@ public class RolelistOverrides
         if (!amIIncluded && myIdentity.role.EquivalentTo(role))
             deadKnownCount++;
 
-        ModLogger.Log("Graveyard + Self count for {role}: {deadKnownCount}");
+        ModLogger.Log($"Graveyard + Self count for {role}: {deadKnownCount}");
 
         return deadKnownCount;
     }
@@ -219,7 +219,7 @@ public class RolelistOverrides
         if (knownRoleCount < deadKnownCount)
         {
             ModLogger.Log(
-                $" Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
+                $"Adding duplicate of role {role}({faction}) [{knownRoleCount}rl < {deadKnownCount}gy]"
             );
             return OverrideRolelist(role, faction);
         }
@@ -285,45 +285,45 @@ public class RolelistOverrides
 
         if (!markUnconfirmed && !(forceFactionOverride && faction != FactionType.NONE))
         {
-        // Get flexed factions of role-buckets if they contain our role
-        if (roleListItem.faction != FactionType.NONE)
-        {
-            SharedRoleData.TryGetRoleBucket(roleListItem.role, out RoleBucket roleBucket1);
-            if (roleBucket1 != SharedRoleData.missingRoleBucket)
+            // Get flexed factions of role-buckets if they contain our role
+            if (roleListItem.faction != FactionType.NONE)
             {
-                if (roleBucket1.roles.ContainsE(role))
-                    validFaction1 = roleListItem.faction;
+                SharedRoleData.TryGetRoleBucket(roleListItem.role, out RoleBucket roleBucket1);
+                if (roleBucket1 != SharedRoleData.missingRoleBucket)
+                {
+                    if (roleBucket1.roles.ContainsE(role))
+                        validFaction1 = roleListItem.faction;
+                }
             }
-        }
-        if (roleListItem.role2 != Role.NONE && roleListItem.faction2 != FactionType.NONE)
-        {
-            SharedRoleData.TryGetRoleBucket(roleListItem.role2, out RoleBucket roleBucket2);
-            if (roleBucket2 != SharedRoleData.missingRoleBucket)
+            if (roleListItem.role2 != Role.NONE && roleListItem.faction2 != FactionType.NONE)
             {
-                if (roleBucket2.roles.ContainsE(role))
+                SharedRoleData.TryGetRoleBucket(roleListItem.role2, out RoleBucket roleBucket2);
+                if (roleBucket2 != SharedRoleData.missingRoleBucket)
+                {
+                    if (roleBucket2.roles.ContainsE(role))
+                        validFaction2 = roleListItem.faction2;
+                }
+                if (roleListItem.role2.EquivalentTo(role))
                     validFaction2 = roleListItem.faction2;
             }
-            if (roleListItem.role2.EquivalentTo(role))
-                validFaction2 = roleListItem.faction2;
-        }
 
-        if (validFaction1 == FactionType.NONE)
-        {
-            newFaction1 = SharedRoleData.GetRoleData(role).factionType;
-        }
-        if (validFaction2 != FactionType.NONE)
-            newFaction1 = validFaction2;
-        if (validFaction1 != FactionType.NONE)
-            newFaction1 = validFaction1;
-        if (
-            validFaction1 != FactionType.NONE
-            && validFaction2 != FactionType.NONE
-            && validFaction1 != validFaction2
-        )
-        {
-            newRole2 = role;
-            newFaction2 = validFaction2;
-        }
+            if (validFaction1 == FactionType.NONE)
+            {
+                newFaction1 = SharedRoleData.GetRoleData(role).factionType;
+            }
+            if (validFaction2 != FactionType.NONE)
+                newFaction1 = validFaction2;
+            if (validFaction1 != FactionType.NONE)
+                newFaction1 = validFaction1;
+            if (
+                validFaction1 != FactionType.NONE
+                && validFaction2 != FactionType.NONE
+                && validFaction1 != validFaction2
+            )
+            {
+                newRole2 = role;
+                newFaction2 = validFaction2;
+            }
         }
         else if (markUnconfirmed)
         {
@@ -336,7 +336,7 @@ public class RolelistOverrides
             newFaction1 = faction;
 
         ModLogger.Log(
-            $" Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2})[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
+            $"Marking {roleListItems[position].role}({roleListItems[position].faction})-{roleListItems[position].role2}({roleListItems[position].faction2})[{position}] as {newRole1}({newFaction1})-{newRole2}({newFaction2})"
         );
         roleListItems[position]
             .SetRole(new PartialRoleDeckSlot(newRole1, newRole2, newFaction1, newFaction2));
@@ -406,7 +406,7 @@ public class RolelistOverrides
         List<RoleListItem> roleListItems = Panel.roleListItems;
         List<Tuple<int, int>> validSlotsNCount = [];
         int index = -1;
-        ModLogger.Log("Finding valid slot for {role}({faction})");
+        ModLogger.Log($"Finding valid slot for {role}({faction})");
         foreach (RoleListItem roleListItem in roleListItems)
         {
             index++;
@@ -420,7 +420,7 @@ public class RolelistOverrides
             // Get original slot if marked as unconfirmed
             if (roleListItem.faction == FactionType.NONE && CheckRole(roleListItem.role))
             {
-                ModLogger.Log("Using original slot for slot {index}");
+                ModLogger.Log($"Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 if (!roleListItem.role.EquivalentTo(role))
                     count = 100; // High count so other slots get priority
@@ -456,7 +456,6 @@ public class RolelistOverrides
             {
                 if (roleBucket1.roles.ContainsE(role))
                 {
-                    //ModLogger.Log("RoleBucket1 {roleBucket1} contains {role} in slot {index}");
                     isValid = true;
                     foreach (Role bRole in roleBucket1.roles)
                     {
@@ -469,7 +468,6 @@ public class RolelistOverrides
             {
                 if (roleBucket2.roles.ContainsE(role))
                 {
-                    //ModLogger.Log("RoleBucket2 {roleBucket2} contains {role} in slot {index}");
                     isValid = true;
                     foreach (Role bRole in roleBucket2.roles)
                     {
@@ -525,7 +523,7 @@ public class RolelistOverrides
             validSlotsNCount.Sort((x, y) => x.Item2 - y.Item2);
             return validSlotsNCount[0].Item1;
         }
-        ModLogger.Log("Unable to find valid slot for {role}");
+        ModLogger.Log($"Unable to find valid slot for {role}");
         return -1;
     }
 
