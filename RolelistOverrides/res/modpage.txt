@@ -88,5 +88,5 @@ Shows the original rolelist in the chat without any overrides. Lines with an ast
 - Slots with fewer possible roles are prioritized over slots with more possible roles (CT > RT).
 - If you have overrides marked as unconfirmed, they can be overriden if theres no other valid slots left, or if the target override role matches the unconfirmed role.
 - If there is faction data associated with the role, the mod will prioritize overriding slots which match that faction first.
-- Overrides keep the faction of the original slot, unless set manually by using <b>!</b> in <b>/addrole</b> or by specifing a faction in <b>/setrole</b>
+- Overrides keep the faction of the original slot, unless set manually by using <b>!</b> in <b>/addrole</b> or by specifing a faction in <b>/setrole</b>. If the <b>"/addrole: Always Override Faction"</b> setting is enabled, then <b>/addrole</b> will always override the original faction if <b>faction</b> is specified.
 </indent></indent>
