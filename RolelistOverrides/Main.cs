@@ -34,8 +34,9 @@ public class RolelistOverrides
 
     public static List<Role> btosOutliers =
     [
-        Role.VAMPIRE,
-        Role.CURSED_SOUL,
+        RolePlus.VAMPIRE,
+        RolePlus.CURSED_SOUL,
+        RolePlus.PIRATE,
         RolePlus.JACKAL,
         RolePlus.CATALYST,
         RolePlus.CULTIST,
