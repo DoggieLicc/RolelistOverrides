@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using BetterTOS2;
 using CommandLib.API;
@@ -22,7 +21,7 @@ public class RolelistOverrides
     public static List<Tuple<Role, int>> overriddenRoles = [];
     public static List<PartialRoleDeckSlot> originalRoleListItems = [];
     private static HudRoleListPanel _panel = null;
-    public static List<Role> vanillaOutliers =
+    public static readonly List<Role> vanillaOutliers =
     [
         Role.VAMPIRE,
         Role.CURSED_SOUL,
@@ -32,7 +31,7 @@ public class RolelistOverrides
         Role.COVENITE,
     ];
 
-    public static List<Role> btosOutliers =
+    public static readonly List<Role> btosOutliers =
     [
         RolePlus.VAMPIRE,
         RolePlus.CURSED_SOUL,
@@ -136,16 +135,13 @@ public class RolelistOverrides
                 gameInfoObservation.Data.gamePhase == GamePhase.PLAY
                 && gameInfoObservation.Data.playPhase == PlayPhase.FIRST_DISCUSSION
             )
-            {
                 Handler.HandleOnGameStart();
-            }
+
             if (
                 gameInfoObservation.Data.gamePhase == GamePhase.PLAY
                 && gameInfoObservation.Data.playPhase == PlayPhase.PROSECUTION
             )
-            {
                 Handler.HandleReveal(Role.PROSECUTOR);
-            }
         }
     }
 
@@ -158,9 +154,7 @@ public class RolelistOverrides
             index++;
             PartialRoleDeckSlot roleDeckSlot;
             if (roleListItem.faction == FactionType.NONE)
-            {
                 roleDeckSlot = originalRoleListItems[index];
-            }
             else
             {
                 roleDeckSlot = new PartialRoleDeckSlot(
@@ -307,7 +301,6 @@ public class RolelistOverrides
                 if (roleListItem.role2.EquivalentTo(role))
                     validFaction2 = roleListItem.faction2;
             }
-
             if (validFaction1 == FactionType.NONE)
             {
                 newFaction1 = SharedRoleData.GetRoleData(role).factionType;

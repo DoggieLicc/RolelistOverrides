@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using BetterTOS2;
 using Game.Interface;
@@ -14,7 +13,7 @@ namespace RolelistOverrides;
 
 class Handler
 {
-    public static Dictionary<KilledByReason, Role> vanillaKillReasonToRole = new()
+    public static readonly Dictionary<KilledByReason, Role> vanillaKillReasonToRole = new()
     {
         { KilledByReason.VIGILANTE_SHOT, Role.VIGILANTE },
         { KilledByReason.EXECUTED, Role.JAILOR },
@@ -46,7 +45,7 @@ class Handler
         { KilledByReason.VAMPIRE_ATTACKED, Role.VAMPIRE },
     };
 
-    public static Dictionary<KilledByReason, Role> moddedKillReasonToRole = new()
+    public static readonly Dictionary<KilledByReason, Role> moddedKillReasonToRole = new()
     {
         { KilledByReason.VIGILANTE_SHOT, RolePlus.VIGILANTE },
         { KilledByReason.EXECUTED, RolePlus.JAILOR },

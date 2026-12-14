@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 public class ModLogger
 {
@@ -9,6 +9,6 @@ public class ModLogger
 
     public static void Log(string message)
     {
-        Debug.Log($"[RolelistOverrides] {message}");
+        Console.WriteLine($"[RolelistOverrides] {message}");
     }
 }

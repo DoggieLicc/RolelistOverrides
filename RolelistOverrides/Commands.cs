@@ -82,8 +82,7 @@ public abstract class RolelistOverrideCommand(string name, string[] aliases = nu
 
     public override Tuple<bool, string> Execute(string[] args)
     {
-        GamePhase gamePhase = Pepper.GetGamePhase();
-        if (gamePhase != GamePhase.PLAY)
+        if (!Pepper.IsGamePhasePlay())
             return new(false, "This command is only usable during gameplay");
 
         if (!RolelistOverrides.CheckPanel())
@@ -177,10 +176,8 @@ public class AddRoleCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/addrole <Role> [Faction] [? / ! / ~] or /ar - Add a role override to the current rolelist";
-    }
+    public string GetHelpMessage() =>
+        "<b>/addrole <Role> [Faction] [? / ! / ~] or /ar - Add a role override to the current rolelist";
 }
 
 public class ClearRolesCommand(string name, string[] aliases = null)
@@ -199,10 +196,7 @@ public class ClearRolesCommand(string name, string[] aliases = null)
         return new(true, "");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/clear - Clears all role overrides to reset the rolelist";
-    }
+    public string GetHelpMessage() => "<b>/clear - Clears all role overrides to reset the rolelist";
 }
 
 public class ShowOriginalListCommand(string name, string[] aliases = null)
@@ -241,10 +235,8 @@ public class ShowOriginalListCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/showlist or /sl - Show the original list without clearing overrides";
-    }
+    public string GetHelpMessage() =>
+        "<b>/showlist or /sl - Show the original list without clearing overrides";
 }
 
 public class UndoLastOverrideCommand(string name, string[] aliases = null)
@@ -275,10 +267,7 @@ public class UndoLastOverrideCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/undo - Undo the last override made";
-    }
+    public string GetHelpMessage() => "<b>/undo - Undo the last override made";
 }
 
 public class SetRoleAtPositionCommand(string name, string[] aliases = null)
@@ -361,10 +350,8 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/setrole <Role> [Faction] <Position> [? / ~] or /sr - Add a role override to the current rolelist";
-    }
+    public string GetHelpMessage() =>
+        "<b>/setrole <Role> [Faction] <Position> [? / ~] or /sr - Add a role override to the current rolelist";
 }
 
 public class RemoveRoleCommand(string name, string[] aliases = null)
@@ -423,10 +410,8 @@ public class RemoveRoleCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/removerole <Role> [Faction] or /rr - Remove a role override from the rolelist. Specify a faction to only remove an override matching that faction";
-    }
+    public string GetHelpMessage() =>
+        "<b>/removerole <Role> [Faction] or /rr - Remove a role override from the rolelist. Specify a faction to only remove an override matching that faction";
 }
 
 public class RemoveAtCommand(string name, string[] aliases = null)
@@ -462,8 +447,6 @@ public class RemoveAtCommand(string name, string[] aliases = null)
         return new(true, "success");
     }
 
-    public string GetHelpMessage()
-    {
-        return "<b>/removeat <Position> or /ra - Remove a role override at the list position";
-    }
+    public string GetHelpMessage() =>
+        "<b>/removeat <Position> or /ra - Remove a role override at the list position";
 }

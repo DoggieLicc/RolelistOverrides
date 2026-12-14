@@ -7,13 +7,12 @@ using TMPro;
 namespace RolelistOverrides.Utils;
 
 // The original RoleDeckSlot "fixes" invalid slots, so we use our own
-public class PartialRoleDeckSlot(Role role1, Role role2, FactionType faction1, FactionType faction2)
-{
-    public Role Role1 = role1;
-    public Role Role2 = role2;
-    public FactionType Faction1 = faction1;
-    public FactionType Faction2 = faction2;
-}
+public record PartialRoleDeckSlot(
+    Role Role1,
+    Role Role2,
+    FactionType Faction1,
+    FactionType Faction2
+);
 
 public static class CustomExtensions
 {
@@ -67,9 +66,8 @@ public static class CustomExtensions
     public static Role TrueRole(this KillRecord killRecord)
     {
         if (killRecord.hiddenPlayerRole != Role.NONE && killRecord.hiddenPlayerRole != Role.HIDDEN)
-        {
             return killRecord.hiddenPlayerRole;
-        }
+
         return killRecord.playerRole;
     }
 
@@ -79,9 +77,8 @@ public static class CustomExtensions
             killRecord.hiddenPlayerFaction != FactionType.NONE
             && killRecord.hiddenPlayerFaction != FactionType.UNKNOWN
         )
-        {
             return killRecord.hiddenPlayerFaction;
-        }
+
         return killRecord.playerFaction;
     }
 
