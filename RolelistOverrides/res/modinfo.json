@@ -5,7 +5,7 @@
     "DoggieLicc"
   ],
   "Description": "Add overrides to the rolelist to easily keep track of which roles are in the game.",
-  "Version": "1.0.1",
+  "Version": "1.0.2",
   "RequiredMods": [
     "voidbehemoth.commandlib",
     "JAN.modpagelib"
@@ -20,7 +20,7 @@
       },
       {
         "Name": "Auto Crossout Team & Self",
-        "Description": "Automatically put a crossouts for you and your teammate's roles.",
+        "Description": "Automatically put a crossout for you and your teammate's roles.",
         "DefaultValue": false,
         "AvailableInGame": true
       },

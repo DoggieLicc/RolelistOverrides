@@ -42,6 +42,13 @@ public class RolelistOverrides
         RolePlus.CULTIST,
     ];
 
+    public static readonly List<FactionType> btosTeamFactions =
+    [
+        FactionTypePlus.FROGS,
+        FactionTypePlus.HAWKS,
+        FactionTypePlus.LIONS,
+    ];
+
     public static void Start()
     {
         ModLogger.Log("RolelistOverrides works!");
@@ -270,6 +277,9 @@ public class RolelistOverrides
         Role newRole2 = Role.NONE;
         FactionType newFaction1 = FactionType.NONE;
         FactionType newFaction2 = FactionType.NONE;
+
+        if (IsModded() && btosTeamFactions.Contains(faction))
+            forceFactionOverride = true;
 
         if (!markUnconfirmed && !(forceFactionOverride && faction != FactionType.NONE))
         {
