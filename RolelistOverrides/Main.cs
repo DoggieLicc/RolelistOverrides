@@ -11,6 +11,7 @@ using Server.Shared.Info;
 using Server.Shared.State;
 using Services;
 using SML;
+using static DogUtils.DogUtils;
 
 namespace RolelistOverrides;
 
@@ -52,16 +53,8 @@ public class RolelistOverrides
         CommandRegistry.AddCommand(new UndoLastOverrideCommand("undo"));
         CommandRegistry.AddCommand(new ShowOriginalListCommand("showlist", ["sl"]));
 
-        try
-        {
-            betterTos = Assembly.LoadFrom(
-                Path.Combine(AppContext.BaseDirectory, "SalemModLoader\\Mods\\BetterTOS2.dll")
-            );
-        }
-        catch
-        {
-            ModLogger.Log("BetterTOS2 was not found.");
-        }
+        betterTos = GetLoadedAssembly("BetterTOS2");
+        ModLogger.Log($"Is BetterTOS2 loaded?: {betterTos != null}");
     }
 
     public static bool IsModded()
