@@ -29,6 +29,10 @@ Automatically add role overrides for killed players' causes of death.
 Automatically add role overrides on certain Day ability uses.
 <indent=8%>- Mayor/Marshal/Prosectuor Reveals
 - Acolytes transforming to Horsemen
+- A Jailor jailing you or your teammates
+- You getting Overcharged
+- A successful or failed Conjurer nuke
+- Monarch knighting someone (Tricked by Jester token & BTOS2 Dreamweaver!)
 - (BTOS2) A Judge's Court or A Starspawn's Daybreak</indent></indent>
 </indent>
 <size=200%><b>Commands:</b></size><indent=4%>

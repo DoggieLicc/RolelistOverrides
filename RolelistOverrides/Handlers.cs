@@ -153,6 +153,25 @@ class Handler
                 case GameFeedbackMessage.DEATH_HAS_EMERGED:
                     revealedRole = Role.DEATH;
                     break;
+                case GameFeedbackMessage.BEING_JAILED:
+                case GameFeedbackMessage.TEAMMATE_JAILED:
+                    revealedRole = Role.JAILOR;
+                    break;
+                case GameFeedbackMessage.ATTACKED_BY_CONJURER:
+                case GameFeedbackMessage.ATTACKED_BY_CONJURER_BUT_DEFENSE_STRONGER:
+                    revealedRole = Role.CONJURER;
+                    break;
+                case GameFeedbackMessage.MONARCH_KNIGHTED_PLAYER:
+                    revealedRole = Role.MONARCH;
+                    break;
+                case GameFeedbackMessage.YOU_ARE_OVERCHARGED:
+                    if (!RolelistOverrides.IsModded())
+                        revealedRole = Role.CATALYST;
+                    break;
+                case (GameFeedbackMessage)25:
+                    if (RolelistOverrides.IsModded())
+                        revealedRole = RolePlus.CATALYST;
+                    break;
                 case (GameFeedbackMessage)1019:
                     if (RolelistOverrides.IsModded())
                         revealedRole = RolePlus.MARSHAL;
