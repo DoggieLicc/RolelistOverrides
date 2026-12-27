@@ -43,13 +43,6 @@ public class RolelistOverrides
         RolePlus.CULTIST,
     ];
 
-    public static readonly List<FactionType> btosTeamFactions =
-    [
-        FactionTypePlus.FROGS,
-        FactionTypePlus.HAWKS,
-        FactionTypePlus.LIONS,
-    ];
-
     public static void Start()
     {
         ModLogger.Log("RolelistOverrides works!");
@@ -278,9 +271,6 @@ public class RolelistOverrides
 
         RoleBucket roleBucketIn = SharedRoleData.missingRoleBucket;
         SharedRoleData.TryGetRoleBucket(role, out roleBucketIn);
-
-        if (IsModded() && btosTeamFactions.Contains(faction))
-            forceFactionOverride = true;
 
         if (!markUnconfirmed && !(forceFactionOverride && faction != FactionType.NONE))
         {
