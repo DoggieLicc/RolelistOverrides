@@ -1,8 +1,8 @@
 
 This mod lets you add role overrides to the current rolelist, so that you can keep track of what roles are in the game!
 
-Overriden roles are shown in <i>italics</i> for differentiation.
-Overriden roles marked as unconfirmed is shown in <color=#696769>gray</color>.
+Overrides are shown in <i>italics</i> for differentiation.
+Overrides marked as unconfirmed are shown in <color=#696769>gray</color>.
 
 The main way to add overrides is with commands (via CommandLib), use <b>/help</b> ingame to see available commands.
 There are also options to automatically add overrides on certain events (Such as on player death).
@@ -38,9 +38,9 @@ Automatically add role overrides on certain Day ability uses.
 <size=200%><b>Commands:</b></size><indent=4%>
 <size=140%><b><noparse>/addrole <role> [faction] [? / ! / ~]</noparse></b></size><indent=6%>
 Alias: <b>/ar</b>
-Add an override to the rolelist with the specified role.
+Add an override to the rolelist with the specified role or bucket.
 
-<b>role</b>: The role to add the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>role</b>: The role/bucket to add the override for. Can be a mention, name, or short name (dep, arso, ra, etc). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
 <b>faction</b>: The faction to prioritize overriding.
 <b>?</b>: Use <b>?</b> in any argument to mark the override as <b>unconfirmed</b>.
 <b>~</b>: Use <b>~</b> in any argument to also crossout the slot.
@@ -48,12 +48,13 @@ Add an override to the rolelist with the specified role.
 <b><size=120%>Example:</size> /addrole Tracker Vampire</b> - Adds an override for Tracker, prioritizing Vampire-aligned slots first.
 <b><size=120%>Example:</size> /addrole VM ?</b> - Adds an override for Voodoo Master, marked as unconfirmed.
 <b><size=120%>Example:</size> /addrole Jailor Cov!</b> - Adds an override for Coven-aligned Jailor, and the slot will be set as Coven-aligned.
+<b><size=120%>Example:</size> /addrole NA</b> - Adds an override for Neutral Apocalypse
 </indent>
 <size=140%><b><noparse>/setrole <role> [faction] <position> [? / ~]</noparse></b></size><indent=6%>
 Alias: <b>/sr</b>
 Sets an override to the rolelist with the specified role at a specified position.
 
-<b>role</b>: The role to set the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>role</b>: The role/bucket to set the override for. Can be a mention, name, or short name (dep, arso, ra, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
 <b>faction</b>: (Optional) If a <b>faction</b> is specified, then the overriden slot will use that faction. Can't be used with <b>?</b>.
 <b>position</b>: The position in the rolelist to set the override for. The first slot is #1.
 <b>?</b>: Use <b>?</b> in any argument to mark the override as <b>unconfirmed</b>.
@@ -63,11 +64,11 @@ Sets an override to the rolelist with the specified role at a specified position
 </indent>
 <size=140%><b><noparse>/removerole <role> [faction]</noparse></b></size><indent=6%>
 Alias: <b>/rr</b>
-Removes an override from the rolelist by the specified role. Will remove the latest override added.
+Removes an override from the rolelist by the specified role/bucket. Will remove the latest override added.
 
-<b>role</b>: The role to remove the override for. Can be a role mention, role name, or short role name (dep, arso, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
+<b>role</b>: The role/bucket to remove the override for. Can be a mention, name, or short name (dep, arso, ra, etc.). If theres a faction override in the role mention, it will automatically use that for <b>faction</b>.
 <b>faction</b>: If specified, will only remove an override which matches this faction.
-<b><size=120%>Example:</size> /removerole Baker Coven</b> - Removes the override for Coven-aligned Baker.
+<b><size=120%>Example:</size> /removerole Deputy Coven</b> - Removes the override for Coven-aligned Deputy.
 <b><size=120%>Example:</size> /rr Mon</b> - Removes an override for Monarch.
 </indent>
 <size=140%><b><noparse>/removeat <position></noparse></b></size><indent=6%>
@@ -90,7 +91,9 @@ Shows the original rolelist in the chat without any overrides. Lines with an ast
 <size=200%><b>About Overrides:</b></size>
 <indent=4%>When adding a role override, theres a strategy the mod uses to select which slot to override:<indent=6%>
 - Slots with fewer possible roles are prioritized over slots with more possible roles (CT > RT).
-- If you have overrides marked as unconfirmed, they can be overriden if theres no other valid slots left, or if the target override role matches the unconfirmed role.
+- If you have role overrides marked as unconfirmed, they can be overriden if theres no other valid slots left, or if the target override role matches the unconfirmed role.
 - If there is faction data associated with the role, the mod will prioritize overriding slots which match that faction first.
 - Overrides keep the faction of the original slot, unless set manually by using <b>!</b> in <b>/addrole</b> or by specifing a faction in <b>/setrole</b>. If the <b>"/addrole: Always Override Faction"</b> setting is enabled, then <b>/addrole</b> will always override the original faction if <b>faction</b> is specified.
+- Bucket overrides operate in a similar way, but they only override slots in which all of the bucket override's roles can fit (NE can fit in RN, but RN can't fit in NE)
+- Bucket overrides marked as unconfirmed are treated as regular buckets
 </indent></indent>

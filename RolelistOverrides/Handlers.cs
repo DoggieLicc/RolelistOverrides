@@ -202,6 +202,7 @@ class Handler
         Role killedRole = killRecord.TrueRole();
         FactionType killedFaction = killRecord.TrueFaction();
         bool ogStoned = false;
+        int position = -1;
         ModLogger.Log($"Handling Kill record {killedRole}({killedFaction})");
         if (killedRole == Role.STONED)
         {
@@ -221,7 +222,7 @@ class Handler
 
         ModLogger.Log($"Adding override for {killedRole} on death");
         if (ModSettings.GetBool("Auto Override Killed"))
-            RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
+            position = RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
                 killedRole,
                 killedFaction,
                 allKillRecords
@@ -231,7 +232,8 @@ class Handler
             return;
 
         ModLogger.Log($"Adding crossout for {killedRole} on death");
-        int position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
+        if (position == -1)
+            position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
         if (position == -1)
         {
             ModLogger.Log($"Unable to find slot to crossout for {killedRole}({killedFaction})");

@@ -36,7 +36,7 @@ public class ArgumentParser
             if (faction == FactionType.NONE && args.Length >= 2)
                 faction = NameUtils.NameToFaction(args[1]);
 
-            if (!RolelistOverrides.CheckRole(role))
+            if (!RolelistOverrides.CheckRoleOrBucket(role))
                 return new(Role.NONE, FactionType.NONE);
 
             return new(role, faction);
@@ -122,8 +122,8 @@ public class AddRoleCommand(string name, string[] aliases = null)
         Role role = factionedRole.Item1;
         FactionType faction = factionedRole.Item2;
 
-        if (!RolelistOverrides.CheckRole(role))
-            return new(false, "Invalid role specified (Can't be a bucket)");
+        if (!RolelistOverrides.CheckRoleOrBucket(role))
+            return new(false, "Invalid role/bucket specified");
 
         if (!RolelistOverrides.CheckFaction(faction))
             return new(false, "Invalid faction specified!");
@@ -177,7 +177,7 @@ public class AddRoleCommand(string name, string[] aliases = null)
     }
 
     public string GetHelpMessage() =>
-        "<b>/addrole <Role> [Faction] [? / ! / ~] or /ar - Add a role override to the current rolelist";
+        "<b>/addrole <Role> [Faction] [? / ! / ~] or /ar - Add an override to the current rolelist";
 }
 
 public class ClearRolesCommand(string name, string[] aliases = null)
@@ -196,7 +196,7 @@ public class ClearRolesCommand(string name, string[] aliases = null)
         return new(true, "");
     }
 
-    public string GetHelpMessage() => "<b>/clear - Clears all role overrides to reset the rolelist";
+    public string GetHelpMessage() => "<b>/clear - Clears all overrides to reset the rolelist";
 }
 
 public class ShowOriginalListCommand(string name, string[] aliases = null)
@@ -308,8 +308,8 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null)
         Role role = factionedRole.Item1;
         FactionType faction = factionedRole.Item2;
 
-        if (!RolelistOverrides.CheckRole(role))
-            return new(false, "Invalid role specified (Can't be a bucket)");
+        if (!RolelistOverrides.CheckRoleOrBucket(role))
+            return new(false, "Invalid role or bucket sepcified!");
 
         if (!RolelistOverrides.CheckFaction(faction))
             return new(false, "Invalid faction specified!");
@@ -351,7 +351,7 @@ public class SetRoleAtPositionCommand(string name, string[] aliases = null)
     }
 
     public string GetHelpMessage() =>
-        "<b>/setrole <Role> [Faction] <Position> [? / ~] or /sr - Add a role override to the current rolelist";
+        "<b>/setrole <Role> [Faction] <Position> [? / ~] or /sr - Add an override to the current rolelist";
 }
 
 public class RemoveRoleCommand(string name, string[] aliases = null)
@@ -373,8 +373,8 @@ public class RemoveRoleCommand(string name, string[] aliases = null)
 
         string roleMention = role.ToChatMention(faction);
 
-        if (!RolelistOverrides.CheckRole(role))
-            return new(false, "Invalid role specified (Can't be a bucket)");
+        if (!RolelistOverrides.CheckRoleOrBucket(role))
+            return new(false, "Invalid role or bucket specified!");
         if (RolelistOverrides.IsRoleBanned(role))
             return new(false, $"The role {roleMention} is banned.");
 
@@ -411,7 +411,7 @@ public class RemoveRoleCommand(string name, string[] aliases = null)
     }
 
     public string GetHelpMessage() =>
-        "<b>/removerole <Role> [Faction] or /rr - Remove a role override from the rolelist. Specify a faction to only remove an override matching that faction";
+        "<b>/removerole <Role> [Faction] or /rr - Remove an override from the rolelist. Specify a faction to only remove an override matching that faction";
 }
 
 public class RemoveAtCommand(string name, string[] aliases = null)
@@ -448,5 +448,5 @@ public class RemoveAtCommand(string name, string[] aliases = null)
     }
 
     public string GetHelpMessage() =>
-        "<b>/removeat <Position> or /ra - Remove a role override at the list position";
+        "<b>/removeat <Position> or /ra - Remove an override at the list position";
 }

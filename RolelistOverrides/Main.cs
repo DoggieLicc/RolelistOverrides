@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BetterTOS2;
 using CommandLib.API;
@@ -115,7 +116,7 @@ public class RolelistOverrides
         [HarmonyPostfix]
         static void ResetState(GameInfoObservation gameInfoObservation)
         {
-            if (gameInfoObservation.Data.gamePhase == GamePhase.PLAY && !hooked)
+            if (Pepper.IsGamePhasePlay() && !hooked)
             {
                 hooked = true;
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged +=
@@ -124,7 +125,7 @@ public class RolelistOverrides
                 Reset();
                 Handler.Reset();
             }
-            if (gameInfoObservation.Data.gamePhase != GamePhase.PLAY && hooked)
+            if (!Pepper.IsGamePhasePlay() && hooked)
             {
                 hooked = false;
                 Service.Game.Sim.simulation.incomingChatLogMessage.OnChanged -=
@@ -132,15 +133,12 @@ public class RolelistOverrides
                 Service.Game.Sim.simulation.killRecords.OnChanged -= Handler.HandleKillRecords;
             }
             if (
-                gameInfoObservation.Data.gamePhase == GamePhase.PLAY
-                && gameInfoObservation.Data.playPhase == PlayPhase.FIRST_DISCUSSION
+                Pepper.IsGamePhasePlay()
+                && Pepper.GetCurrentPlayPhase() == PlayPhase.FIRST_DISCUSSION
             )
                 Handler.HandleOnGameStart();
 
-            if (
-                gameInfoObservation.Data.gamePhase == GamePhase.PLAY
-                && gameInfoObservation.Data.playPhase == PlayPhase.PROSECUTION
-            )
+            if (Pepper.IsGamePhasePlay() && Pepper.GetCurrentPlayPhase() == PlayPhase.PROSECUTION)
                 Handler.HandleReveal(Role.PROSECUTOR);
         }
     }
@@ -257,7 +255,7 @@ public class RolelistOverrides
         FactionType faction
     )
     {
-        if (!CheckRole(role))
+        if (!CheckRoleOrBucket(role))
             return -1;
         if (IsRoleBanned(role))
             return -1;
@@ -277,6 +275,9 @@ public class RolelistOverrides
         Role newRole2 = Role.NONE;
         FactionType newFaction1 = FactionType.NONE;
         FactionType newFaction2 = FactionType.NONE;
+
+        RoleBucket roleBucketIn = SharedRoleData.missingRoleBucket;
+        SharedRoleData.TryGetRoleBucket(role, out roleBucketIn);
 
         if (IsModded() && btosTeamFactions.Contains(faction))
             forceFactionOverride = true;
@@ -306,7 +307,14 @@ public class RolelistOverrides
             }
             if (validFaction1 == FactionType.NONE)
             {
-                newFaction1 = SharedRoleData.GetRoleData(role).factionType;
+                if (roleBucketIn != SharedRoleData.missingRoleBucket)
+                {
+                    newFaction1 = SharedRoleData
+                        .GetRoleData(roleBucketIn.roles.FirstOrDefault())
+                        .factionType;
+                }
+                else
+                    newFaction1 = SharedRoleData.GetRoleData(role).factionType;
             }
             if (validFaction2 != FactionType.NONE)
                 newFaction1 = validFaction2;
@@ -387,6 +395,22 @@ public class RolelistOverrides
         return role < RolePlus.ROLE_COUNT;
     }
 
+    public static bool CheckBucket(Role role)
+    {
+        if (
+            (!IsModded() && role == Role.ANY)
+            || (IsModded() && (role == RolePlus.ANY || role == RolePlus.FLEXIBLE_ANY))
+        )
+            return false;
+
+        if ((!IsModded() && role < Role.ROLE_COUNT) || (IsModded() && role < RolePlus.ROLE_COUNT))
+            return false;
+
+        return role < (Role)200;
+    }
+
+    public static bool CheckRoleOrBucket(Role role) => CheckRole(role) || CheckBucket(role);
+
     public static bool CheckFaction(FactionType faction)
     {
         if (!IsModded())
@@ -409,18 +433,31 @@ public class RolelistOverrides
             index++;
             int count = 0;
             bool isValid = false;
-
             PartialRoleDeckSlot roleDeckSlot;
+            RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
+            RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
+            RoleBucket roleBucketIn = SharedRoleData.missingRoleBucket;
+            SharedRoleData.TryGetRoleBucket(role, out roleBucketIn);
 
             if (originalRoleListItems.Count == 0)
                 SaveOriginalList();
             // Get original slot if marked as unconfirmed
+            // Intentionally only checking for role, we want to treat unconfirmed buckets normally.
             if (roleListItem.faction == FactionType.NONE && CheckRole(roleListItem.role))
             {
-                ModLogger.Log($"Using original slot for slot {index}");
                 roleDeckSlot = originalRoleListItems[index];
                 if (!roleListItem.role.EquivalentTo(role))
                     count = 100; // High count so other slots get priority
+            }
+            // Readd faction data of unconf bucket
+            else if (roleListItem.faction == FactionType.NONE && CheckBucket(roleListItem.role))
+            {
+                roleDeckSlot = originalRoleListItems[index] with
+                {
+                    Role1 = roleListItem.role,
+                    Role2 = Role.NONE,
+                    Faction2 = FactionType.NONE,
+                };
             }
             else
             {
@@ -445,13 +482,16 @@ public class RolelistOverrides
                 count++;
                 isValid = true;
             }
-            RoleBucket roleBucket1 = SharedRoleData.missingRoleBucket;
-            RoleBucket roleBucket2 = SharedRoleData.missingRoleBucket;
+
             SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role1, out roleBucket1);
             SharedRoleData.TryGetRoleBucket(roleDeckSlot.Role2, out roleBucket2);
+
             if (roleBucket1 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket1.roles.ContainsE(role))
+                if (
+                    roleBucket1.roles.ContainsE(role)
+                    || CheckBucketCanFit(roleBucketIn, roleBucket1)
+                )
                 {
                     isValid = true;
                     foreach (Role bRole in roleBucket1.roles)
@@ -463,7 +503,10 @@ public class RolelistOverrides
             }
             if (roleBucket2 != SharedRoleData.missingRoleBucket)
             {
-                if (roleBucket2.roles.ContainsE(role))
+                if (
+                    roleBucket2.roles.ContainsE(role)
+                    || CheckBucketCanFit(roleBucketIn, roleBucket2)
+                )
                 {
                     isValid = true;
                     foreach (Role bRole in roleBucket2.roles)
@@ -517,7 +560,7 @@ public class RolelistOverrides
         }
         if (validSlotsNCount.Count > 0)
         {
-            validSlotsNCount.Sort((x, y) => x.Item2 - y.Item2);
+            validSlotsNCount.Sort(static (x, y) => x.Item2 - y.Item2);
             return validSlotsNCount[0].Item1;
         }
         ModLogger.Log($"Unable to find valid slot for {role}");
@@ -536,23 +579,56 @@ public class RolelistOverrides
             if (!vanillaOutliers.Contains(role))
                 return true;
 
-            foreach (Role modifier in modifiers)
-            {
-                if (modifier == Role.ALL_OUTLIERS)
-                    return true;
-            }
+            if (modifiers.Contains(Role.ALL_OUTLIERS))
+                return true;
+
             return false;
         }
         if (!btosOutliers.Contains(role))
             return true;
         if (slot.Role1 == RolePlus.NEUTRAL_SPECIAL || slot.Role2 == RolePlus.NEUTRAL_SPECIAL)
             return true;
-        foreach (Role modifier in modifiers)
-        {
-            if (modifier == (Role)231)
-                return true;
-        }
+        if (modifiers.Contains((Role)231))
+            return true;
         return false;
+    }
+
+    public static bool CheckBucketCanFit(RoleBucket smallbucket, RoleBucket bigbucket)
+    {
+        if (
+            smallbucket == SharedRoleData.missingRoleBucket
+            || bigbucket == SharedRoleData.missingRoleBucket
+        )
+            return false;
+
+        if (smallbucket == bigbucket)
+            return false;
+
+        if (
+            (!IsModded() && bigbucket.role == Role.ANY)
+            || (
+                IsModded()
+                && (bigbucket.role == RolePlus.ANY || bigbucket.role == RolePlus.FLEXIBLE_ANY)
+            )
+        )
+            return true;
+
+        if (
+            IsModded()
+            && bigbucket.role == RolePlus.RANDOM_NEUTRAL
+            && (
+                smallbucket.role == RolePlus.NEUTRAL_PARIAH
+                || smallbucket.role == RolePlus.NEUTRAL_SPECIAL
+            )
+        )
+            return true;
+
+        foreach (Role role in smallbucket.roles)
+        {
+            if (!bigbucket.roles.ContainsE(role))
+                return false;
+        }
+        return true;
     }
 
     public static bool IsRoleBanned(Role role)
