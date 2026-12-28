@@ -410,7 +410,12 @@ public class RolelistOverrides
         return faction < FactionTypePlus.FACTION_COUNT;
     }
 
-    public static int FindValidSlot(Role role, FactionType faction, bool noIgnoreSoloRoles = false)
+    public static int FindValidSlot(
+        Role role,
+        FactionType faction,
+        bool noIgnoreSoloRoles = false,
+        bool checkAutoCrossouts = false
+    )
     {
         // Goal: Get the position of a rolelist slot, that the role can spawn in (Not counting if the slot is that role)
         // We also want the most "restrictive" possible slot (prioritize small buckets over big ones)
@@ -464,7 +469,10 @@ public class RolelistOverrides
                 continue;
             if (roleDeckSlot.Role1.EquivalentTo(role) && roleDeckSlot.Role2 == Role.NONE)
             {
-                if (!noIgnoreSoloRoles || Handler.autoCrossedSlots.Contains(index))
+                if (
+                    !noIgnoreSoloRoles
+                    || (checkAutoCrossouts && Handler.autoCrossedSlots.Contains(index))
+                )
                     continue;
             }
             if (!CheckOutlierValidity(role, roleDeckSlot))

@@ -257,7 +257,7 @@ class Handler
 
         ModLogger.Log($"Adding crossout for {killedRole} on death");
         if (position == -1)
-            position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
+            position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true, true);
         if (position == -1)
         {
             ModLogger.Log($"Unable to find slot to crossout for {killedRole}({killedFaction})");
@@ -395,7 +395,12 @@ class Handler
                 handledPlayers.Add(i);
 
                 ModLogger.Log($"Adding teammate crossout for {playerRole}");
-                int position = RolelistOverrides.FindValidSlot(playerRole, playerFaction, true);
+                int position = RolelistOverrides.FindValidSlot(
+                    playerRole,
+                    playerFaction,
+                    true,
+                    true
+                );
                 if (position == -1)
                 {
                     ModLogger.Log($"Unable to find teammate slot {playerRole}({playerFaction})");
