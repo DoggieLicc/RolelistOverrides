@@ -58,6 +58,8 @@ public class RolelistOverrides
         ModLogger.Log($"Is BetterTOS2 loaded?: {betterTos != null}");
     }
 
+    public static bool IsBetterTosEnabled() => ModStates.IsEnabled("curtis.tuba.better.tos2");
+
     public static bool IsModded()
     {
         if (betterTos is null || !ModStates.IsEnabled("curtis.tuba.better.tos2"))

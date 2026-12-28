@@ -80,6 +80,13 @@ class Handler
         { (KilledByReason)72, RolePlus.INQUISITOR },
     };
 
+    public static readonly List<FactionType> betterTosTeamFactions =
+    [
+        FactionTypePlus.FROGS,
+        FactionTypePlus.LIONS,
+        FactionTypePlus.HAWKS,
+    ];
+
     public static List<int> handledPlayers = [];
 
     public static List<int> autoCrossedSlots = [];
@@ -222,11 +229,28 @@ class Handler
 
         ModLogger.Log($"Adding override for {killedRole} on death");
         if (ModSettings.GetBool("Auto Override Killed"))
+        {
             position = RolelistOverrides.OverrideRolelistIfRoleCountLessThanDeadCount(
                 killedRole,
                 killedFaction,
                 allKillRecords
             );
+            if (
+                RolelistOverrides.IsModded()
+                && ModSettings.GetBool("[BTOS2] Teams: Override Teams Factions")
+                && betterTosTeamFactions.Contains(killedFaction)
+            )
+            {
+                if (position == -1)
+                    position = RolelistOverrides.FindValidSlot(killedRole, killedFaction, true);
+                if (position == -1)
+                    ModLogger.Log(
+                        $"Unable to find slot for teams factions override {killedRole}({killedFaction})"
+                    );
+                ModLogger.Log($"Adding teams faction override for {position} - {killedFaction}");
+                RolelistOverrides.OverrideRolelist(killedRole, killedFaction, false, true);
+            }
+        }
 
         if (ogStoned || !ModSettings.GetBool("Auto Crossout Killed"))
             return;
@@ -341,7 +365,27 @@ class Handler
                 ModLogger.Log(
                     $"Adding teammate override for player {i}: {playerRole}({playerFaction})"
                 );
-                RolelistOverrides.OverrideRolelistIfNotExist(playerRole, playerFaction);
+                int position = RolelistOverrides.OverrideRolelistIfNotExist(
+                    playerRole,
+                    playerFaction
+                );
+                if (
+                    RolelistOverrides.IsModded()
+                    && ModSettings.GetBool("[BTOS2] Teams: Override Teams Factions")
+                    && betterTosTeamFactions.Contains(playerFaction)
+                )
+                {
+                    if (position == -1)
+                        position = RolelistOverrides.FindValidSlot(playerRole, playerFaction, true);
+                    if (position == -1)
+                        ModLogger.Log(
+                            $"Unable to find teammate slot for teams faction override {playerRole}({playerFaction})"
+                        );
+                    ModLogger.Log(
+                        $"Adding teams faction override for {position} - {playerFaction}"
+                    );
+                    RolelistOverrides.OverrideRolelist(playerRole, playerFaction, false, true);
+                }
             }
 
             if (ModSettings.GetBool("Auto Crossout Team & Self"))
